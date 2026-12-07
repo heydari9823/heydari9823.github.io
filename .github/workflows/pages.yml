@@ -1,0 +1,79 @@
+name: Sync public portfolio
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: personal-portfolio-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Copy published content only
+        env:
+          GOOGLE_SITE_URL: '${{ vars.GOOGLE_SITE_URL }}'
+        run: |
+          node --input-type=module <<'JS'
+          import {mkdir, writeFile} from 'node:fs/promises';
+          const base='https://cv.heydari9823.workers.dev';
+          const canonical='https://heydari9823.github.io/';
+          const admin=base+'/portfolio/admin/';
+          const get=async path=>{
+            const r=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(15000)});
+            if(!r.ok) throw Error(path+' returned '+r.status);
+            return r;
+          };
+          const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          let html=await (await get('/')).text();
+          const cssMatch=html.match(/<link rel="stylesheet" href="(\/assets\/portfolio\.[a-f0-9]{12}\.css)">/);
+          const jsMatch=html.match(/<script defer src="(\/assets\/portfolio\.[a-f0-9]{12}\.js)"><\/script>/);
+          if(!cssMatch||!jsMatch)throw Error('Unexpected public layout; retaining previous release');
+          let [css,js,s]=await Promise.all([
+            get(cssMatch[1]).then(r=>r.text()),get(jsMatch[1]).then(r=>r.text()),get('/api/portfolio/settings').then(r=>r.json())]);
+          if(!s.profile||!Array.isArray(s.projects)||!Array.isArray(s.contacts))throw Error('Invalid public export');
+          for(const p of s.projects){
+            if(!p.cover)continue;
+            if(!/^\/api\/portfolio\/media\/[a-f0-9-]{36}$/.test(p.cover))throw Error('Invalid media reference');
+            const r=await get(p.cover), t=r.headers.get('content-type')?.split(';')[0];
+            if(!['image/webp','image/jpeg','image/png'].includes(t))throw Error('Invalid image type');
+            const b=Buffer.from(await r.arrayBuffer()); if(b.length>280000)throw Error('Image quota exceeded');
+            p.cover='data:'+t+';base64,'+b.toString('base64');
+          }
+          const bg=css.match(/url\('(\/assets\/orbit-stage\.[a-f0-9]{12}\.webp)'\)/);
+          if(!bg)throw Error('Background not found');
+          css=css.replace(bg[0],"url('data:image/webp;base64,"+Buffer.from(await(await get(bg[1])).arrayBuffer()).toString('base64')+"')");
+          const serialized=JSON.stringify(s).replace(/</g,'\\u003c');
+          js=js.replace(/const PF_BROWSER_DEFAULTS=.*?;\nconst PF_SOCIAL_PATHS/s,()=> 'const PF_BROWSER_DEFAULTS='+serialized+';\nconst PF_SOCIAL_PATHS')
+            .replace("location.protocol==='file:'?PF_BROWSER_DEFAULTS:{profile:PF_BROWSER_DEFAULTS.profile,projects:[],contacts:[]}",'PF_BROWSER_DEFAULTS')
+            .replace("if(location.protocol==='file:'){document.querySelector('#manage-link').hidden=true;return}",'return;')
+            .replace('/^\\/api\\/portfolio\\/media\\/[a-f0-9-]{36}$/','/^data:image\\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/');
+          if(!js.includes('current=PF_BROWSER_DEFAULTS')||!js.includes('^data:image'))throw Error('Incompatible client');
+          const google=process.env.GOOGLE_SITE_URL?.trim()||'';
+          const other=google&&/^https:\/\/sites\.google\.com\/view\/[a-zA-Z0-9-]+(?:\/home)?\/?$/.test(google)?' · <a href="'+esc(google)+'" target="_top">Google Sites</a>':'';
+          const nav='<div class="mirror-nav" aria-label="Other editions"><a href="'+base+'/" target="_top">Cloudflare</a> · <a href="'+canonical+'" target="_top">GitHub Pages</a>'+other+'</div>';
+          html=html.replace(/(<link rel="canonical" href=")[^"]+/, '$1'+canonical)
+            .replace(/(<meta property="og:url" content=")[^"]+/, '$1'+canonical)
+            .replace(cssMatch[0],()=>'<style>'+css+'\nfooter .inside{flex-wrap:wrap;padding:16px 0}.mirror-nav a{min-height:44px;display:inline-flex;align-items:center}</style>')
+            .replace(jsMatch[0],'').replace('href="/portfolio/admin/"','href="'+admin+'" target="_blank" rel="noopener noreferrer"')
+            .replace('</a></div></footer>', '</a>'+nav+'</div></footer>')
+            .replace('</body>',()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script></body>');
+          await mkdir('dist',{recursive:true});
+          await writeFile('dist/index.html',html);
+          await writeFile('dist/.nojekyll','');
+          JS
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
