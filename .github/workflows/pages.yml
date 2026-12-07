@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -76,4 +77,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Confirm publishing artifact is visible
+        env:
+          GH_TOKEN: '${{ github.token }}'
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -q '[0-9]'; then
+              exit 0
+            fi
+            sleep 7
+          done
+          echo 'Pages artifact was not visible after validation.' >&2
+          exit 1
       - uses: actions/deploy-pages@v4
