@@ -52,6 +52,15 @@ jobs:
             const b=Buffer.from(await r.arrayBuffer()); if(b.length>280000)throw Error('Image quota exceeded');
             p.cover='data:'+t+';base64,'+b.toString('base64');
           }
+          if (!js.includes('letter-anchor-v14')) {
+            if(!/^([a-f0-9]{40})$/.test(process.env.GITHUB_SHA||'')) throw Error('Missing public artwork revision');
+            const artworkBase='https://raw.githubusercontent.com/heydari9823/heydari9823.github.io/'+process.env.GITHUB_SHA+'/';
+            const getArt=async name=>{const r=await fetch(artworkBase+name,{redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Public artwork could not load');return r.text()};
+            const [newCss,newMotion]=await Promise.all([getArt('public-orbit-v14.css'),getArt('public-orbit-v14.js')]);
+            const mark=js.indexOf('const PF_BROWSER_DEFAULTS=');
+            if(mark<0||!newCss.includes('heydari-mobile-loop-v13')||!newMotion.includes('letter-anchor-v14')||newMotion.includes('PF_BROWSER_DEFAULTS'))throw Error('Unexpected public artwork');
+            css=newCss; js=newMotion+'\n'+js.slice(mark);
+          }
           const bg=css.match(/url\('(\/assets\/orbit-stage\.[a-f0-9]{12}\.webp)'\)/);
           if(!bg)throw Error('Background not found');
           css=css.replace(bg[0],"url('data:image/webp;base64,"+Buffer.from(await(await get(bg[1])).arrayBuffer()).toString('base64')+"')");
@@ -61,7 +70,7 @@ jobs:
             .replace("if(location.protocol==='file:'){document.querySelector('#manage-link').hidden=true;return}",'return;')
             .replace('/^\\/api\\/portfolio\\/media\\/[a-f0-9-]{36}$/','/^data:image\\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/');
           if(!js.includes('current=PF_BROWSER_DEFAULTS')||!js.includes('^data:image'))throw Error('Incompatible client');
-          const google=process.env.GOOGLE_SITE_URL?.trim()||'';
+          const google='https://sites.google.com/view/heydari-cv';
           const other=google&&/^https:\/\/sites\.google\.com\/view\/[a-zA-Z0-9-]+(?:\/home)?\/?$/.test(google)?' · <a href="'+esc(google)+'" target="_top">Google Sites</a>':'';
           const nav='<div class="mirror-nav" aria-label="Other editions"><a href="'+base+'/" target="_top">Cloudflare</a> · <a href="'+canonical+'" target="_top">GitHub Pages</a>'+other+'</div>';
           html=html.replace(/(<link rel="canonical" href=")[^"]+/, '$1'+canonical)
