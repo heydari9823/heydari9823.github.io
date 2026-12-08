@@ -83,6 +83,10 @@ jobs:
           await writeFile('dist/index.html',html);
           await writeFile('dist/.nojekyll','');
           JS
+      - name: Include Sim-e-Hava public project
+        run: |
+          test -f sim-e-hava/index.html
+          cp -R -- sim-e-hava dist/sim-e-hava
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
