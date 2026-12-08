@@ -1,5 +1,7 @@
-# سیمِ هوا | Sim-e-Hava
+# Air Strings
 
-ساز مجازی با وب‌کم و حرکت دست، پروژهٔ شخصی حسین حیدری. تصویر فقط روی دستگاه پردازش می‌شود.
+Play a virtual instrument with hand gestures, touch, or a mouse. A project by Hossein Heydari. Camera frames stay on your device.
 
-[اجرای برنامه](https://heydari9823.github.io/sim-e-hava/) · [پروانهٔ مدل](MediaPipe-LICENSE.txt) · [منبع صداها](Audio-NOTICE.txt)
+[Open Air Strings](https://heydari9823.github.io/sim-e-hava/) · [Hand tracking license](MediaPipe-LICENSE.txt) · [Audio credits](Audio-NOTICE.txt)
+
+The URL stays the same when new versions are published. To use it without an internet connection after the first visit, open the app and choose **ذخیره برای آفلاین**.
