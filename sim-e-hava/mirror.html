@@ -26,10 +26,38 @@ button:hover,.button:hover{background:#324f68} button:focus-visible,.button:focu
 .panel #real{grid-column:1/-1}
 .real-preview-note{padding:7px 8px;border:1px solid #827356;border-radius:8px;color:#ffe7ab}
 @media(max-width:680px){.stage{aspect-ratio:4/5;min-height:290px;max-height:72svh}.stage-info{pointer-events:none}}
+
+.stage-tools{position:absolute;z-index:3;top:8px;left:8px;display:flex;gap:4px;padding-top:env(safe-area-inset-top)}
+.stage-tools button,.stage-help button{background:#152738f5}.stage-info{pointer-events:none}
+.stage:fullscreen,.stage.expanded{width:100%;height:100%;height:100dvh;max-height:none;min-height:0;border:0;border-radius:0}
+.stage.expanded{position:fixed;inset:0;z-index:1000}
+body.stage-expanded{overflow:hidden}
+.stage-help{position:absolute;z-index:4;left:8px;top:58px;max-width:min(330px,calc(100% - 16px));max-height:calc(100% - 70px);overflow:auto;background:#182737f7;border:1px solid #8da4ba;border-radius:12px;padding:10px;font-size:12px}
+.stage-help h2{margin:0 0 5px;font-size:15px}.stage-help ol{padding-inline-start:18px;margin:6px 0}
+.stage-help[hidden],.stage-modal[hidden]{display:none}
+.stage[data-photo-pending] #count{z-index:4}
+.stage-modal{z-index:6;position:absolute;inset:0;display:grid;place-items:center;background:#121e2ae8;padding:8px}
+.stage-modal article{width:min(440px,100%);max-height:100%;overflow:auto;background:#203347;padding:10px;border:1px solid #839eb6;border-radius:12px}
+.stage-modal img{display:block;width:100%;height:auto;max-height:52vh;max-height:52dvh;object-fit:contain;background:#14212e}
+.stage-modal h2{font-size:15px;margin:0}.stage-modal p{color:#ffe7ab}
 </style>
 <main><header><div><span class="eyebrow" lang="en" dir="ltr">Air Strings · Magic Mirror</span><h1>آینهٔ جادویی</h1><p>حرکت کن و شخصیتت را زنده کن.</p></div><a href="./" class="button home">بازگشت به ساز</a></header>
 <div class="layout"><section id="stage" class="stage" aria-label="صحنهٔ کارتون">
 <video id="video" muted autoplay playsinline webkit-playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"></video><canvas id="canvas" aria-label="شخصیت کارتونی"></canvas>
+<div class="stage-tools"><button id="mirrorGuideToggle" type="button" aria-controls="mirrorGuide" aria-expanded="false">راهنما</button><button id="mirrorFull" type="button" aria-pressed="false">تمام‌صفحه ⛶</button></div>
+<section class="stage-help" id="mirrorGuide" hidden aria-labelledby="mirrorGuideTitle">
+<h2 id="mirrorGuideTitle">راهنمای آینهٔ جادویی</h2><ol>
+<li>«روشن‌کردن دوربین» را بزن و به مرورگر اجازه بده.</li>
+<li>برای حرکت زانو و کف پا، کامل داخل کادر بایست؛ برای نشستن، «بالاتنه» را انتخاب کن.</li>
+<li>ربات، فضانورد یا عروسک را از تنظیمات آینه انتخاب کن.</li>
+<li>عکس معمولی فقط کارتون است. برای عکس واقعی، «نمایش تصویر واقعی» را روشن کن و «عکس با تصویر واقعی» را بزن؛ قبل از دانلود می‌توانی عکس را ببینی یا لغو کنی.</li>
+</ol><div class="controls"><button id="stageCamera" type="button">روشن‌کردن دوربین</button><button id="stageReal" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی</button><select id="stageAvatar" aria-label="شخصیت"><option value="robot">ربات</option><option value="astronaut">فضانورد</option><option value="doll">عروسک</option></select><label class="setting"><input type="checkbox" id="stageUpper"> بالاتنه</label><button id="stageSnapReal" type="button" class="wide" hidden disabled>عکس با تصویر واقعی</button></div><button id="mirrorGuideClose" type="button">بستن راهنما</button></section>
+<div class="stage-modal" id="photoReview" role="dialog" aria-modal="true" aria-labelledby="photoReviewTitle" hidden><article>
+<h2 id="photoReviewTitle">پیش‌نمایش عکس با تصویر واقعی</h2>
+<p>افراد و فضای اطراف هم ممکن است در این عکس باشند. قبل از دانلود کادر را بررسی کن.</p>
+<img id="photoPreview" alt="عکس آمادهٔ دانلود، شامل تصویر واقعی و کارتون">
+<div class="controls"><button id="photoCancel" type="button">لغو و حذف پیش‌نمایش</button><a id="photoSave" class="button" download="Air-Strings-Mirror-Camera.png">دانلود این عکس</a></div>
+</article></div>
 <span class="stage-info" id="badge">پیش‌نمایش نمایشی</span><output id="count" aria-live="polite"></output></section>
 <aside class="panel"><h2>شخصیتت را انتخاب کن</h2><div class="picks" role="group" aria-label="شخصیت">
 <button type="button" data-kind="robot" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M12 2v4m-4 5v2m8-2v2m-7 4h6"/></svg>ربات</button>
@@ -37,8 +65,8 @@ button:hover,.button:hover{background:#324f68} button:focus-visible,.button:focu
 <button type="button" data-kind="doll" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="m8 10-4 5m12-5 4 5m-8-5-6 10h12l-6-10Z"/></svg>عروسک</button>
 </div><label class="setting"><input type="checkbox" id="upper"> بالاتنه برای حالت نشسته</label>
 <div class="controls"><button id="start" type="button" class="primary">روشن‌کردن دوربین</button><button id="demo" type="button">نمایش بدون دوربین</button>
-<button id="real" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی دوربین</button><button id="snap" type="button" class="wide">گرفتن عکس کارتونی</button><a id="download" class="button wide" download="Air-Strings-Mirror.png" hidden>دانلود عکس کارتونی</a></div>
-<p id="status" role="status">نمایش بدون دوربین آماده است.</p><p class="real-preview-note">با نمایش تصویر واقعی، افراد و فضای اطراف هم روی همین صفحه دیده می‌شوند. تصویر واقعی ذخیره یا ارسال نمی‌شود؛ فایل عکس فقط کارتون است.</p><p>برای حرکت پاها، زانوها و کف پا را داخل کادر بگذار. این حالت جزئیات انگشت‌ها را دنبال نمی‌کند.</p></aside></div></main>
+<button id="real" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی دوربین</button><button id="snap" type="button" class="wide">گرفتن عکس کارتونی</button><button id="snapReal" type="button" class="wide" hidden disabled>عکس با تصویر واقعی</button><a id="download" class="button wide" download="Air-Strings-Mirror.png" hidden>دانلود عکس کارتونی</a></div>
+<p id="status" role="status">نمایش بدون دوربین آماده است.</p><p class="real-preview-note">با نمایش تصویر واقعی، افراد و فضای اطراف هم روی همین صفحه دیده می‌شوند. عکس معمولی فقط کارتون است. عکس با تصویر واقعی جداست و فقط اگر بعد از پیش‌نمایش «دانلود» را بزنی ذخیره می‌شود. هیچ عکسی ارسال نمی‌شود.</p><p>برای حرکت پاها، زانوها و کف پا را داخل کادر بگذار. این حالت جزئیات انگشت‌ها را دنبال نمی‌کند.</p></aside></div></main>
 <script>
 /* Asset paths overridden via deployment if needed; all files same-origin by default. */
 const ASSETS={root:'./',pose:'./pose_landmarker_lite.task'};
@@ -139,6 +167,8 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
 (()=>{
 'use strict';
  const by=id=>document.getElementById(id), stage=by('stage'),video=by('video'),canvas=by('canvas'),c=canvas.getContext('2d',{alpha:true}),real=by('real'),start=by('start'),demo=by('demo'),badge=by('badge'),status=by('status'),count=by('count'),snap=by('snap'),download=by('download');
+ const snapReal=by('snapReal'),photoReview=by('photoReview'),photoPreview=by('photoPreview'),photoCancel=by('photoCancel'),photoSave=by('photoSave'),full=by('mirrorFull'),guide=by('mirrorGuide'),guideToggle=by('mirrorGuideToggle');
+ let realURL=null,fullFallback=false,photoMode=null,photoToken=0;
  const switches=[...document.querySelectorAll('button[data-kind]')],upper=by('upper'),mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const input=document.createElement('canvas'),ic=input.getContext('2d',{alpha:false});
  const probe=document.createElement('canvas');probe.width=16;probe.height=12;const pc=probe.getContext('2d',{alpha:false,willReadFrequently:true});
@@ -148,9 +178,69 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
  function setBadge(s){if(badge.textContent!==s)badge.textContent=s;}
  function resize(){const b=stage.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,mobile?1.5:2);w=stage.clientWidth;h=stage.clientHeight;canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d));c.setTransform(d,0,0,d,0,0);smooth={};}
  new ResizeObserver(resize).observe(stage);resize();
- function snapshotClean(){if(snapshotTimer)clearTimeout(snapshotTimer);snapshotTimer=0;count.textContent='';snap.disabled=false;if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null;}download.hidden=true;download.removeAttribute('href');}
+ function closePhoto(returnFocus=false){
+  if(realURL){URL.revokeObjectURL(realURL);realURL=null;}
+  photoReview.hidden=true;photoPreview.removeAttribute('src');photoSave.removeAttribute('href');
+  if(returnFocus&&preferReal){(fullscreen()||fullFallback?guideToggle:snapReal).focus();}
+ }
+ const stageCamera=by('stageCamera'),stageReal=by('stageReal'),stageSnapReal=by('stageSnapReal'),stageAvatar=by('stageAvatar'),stageUpper=by('stageUpper');
+ function mirrorControls(){
+  stageCamera.textContent=start.textContent;stageCamera.disabled=start.disabled;
+  stageReal.textContent=preferReal?'پنهان‌کردن تصویر':'نمایش تصویر واقعی';stageReal.disabled=real.disabled;stageReal.setAttribute('aria-pressed',String(preferReal));
+  stageSnapReal.hidden=snapReal.hidden;stageSnapReal.disabled=snapReal.disabled;
+  stageUpper.checked=upper.checked;stageAvatar.value=kind;
+ }
+ new MutationObserver(mirrorControls).observe(start,{attributes:true,childList:true});
+ new MutationObserver(mirrorControls).observe(real,{attributes:true});
+ new MutationObserver(mirrorControls).observe(snapReal,{attributes:true});
+ stageCamera.onclick=()=>start.click();stageReal.onclick=()=>real.click();
+ stageSnapReal.onclick=()=>{setGuide(false);snapReal.click();};
+ stageUpper.onchange=()=>{upper.checked=stageUpper.checked;};
+ stageAvatar.onchange=()=>switches.find(b=>b.dataset.kind===stageAvatar.value)?.click();
+ upper.addEventListener('change',mirrorControls);
+ function setGuide(on){mirrorControls();guide.hidden=!on;guideToggle.setAttribute('aria-expanded',String(on));if(on)by('mirrorGuideClose').focus();else guideToggle.focus();}
+ const fullscreen=()=>document.fullscreenElement===stage||document.webkitFullscreenElement===stage;
+ function syncFull(){
+  const on=fullscreen()||fullFallback;
+  full.textContent=on?'خروج از تمام‌صفحه':'تمام‌صفحه ⛶';full.setAttribute('aria-pressed',String(on));
+  requestAnimationFrame(resize);
+ }
+ async function toggleFull(){
+  if(fullscreen()){
+   try{const exit=document.exitFullscreen||document.webkitExitFullscreen;await exit?.call(document);}catch{}
+  }else if(fullFallback){
+   fullFallback=false;stage.classList.remove('expanded');document.body.classList.remove('stage-expanded');
+  }else{
+   const enter=stage.requestFullscreen||stage.webkitRequestFullscreen;
+   try{if(enter)await enter.call(stage);}catch{}
+   if(!fullscreen()){fullFallback=true;stage.classList.add('expanded');document.body.classList.add('stage-expanded');}
+  }
+  syncFull();
+ }
+ full.onclick=toggleFull;
+ guideToggle.onclick=()=>setGuide(guide.hidden);
+ by('mirrorGuideClose').onclick=()=>setGuide(false);
+ document.addEventListener('fullscreenchange',syncFull);document.addEventListener('webkitfullscreenchange',syncFull);
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+   if(!photoReview.hidden){e.preventDefault();closePhoto(true);}
+   else if(!guide.hidden){e.preventDefault();setGuide(false);}
+   else if(fullFallback){e.preventDefault();toggleFull();}
+  }
+  if(e.key==='Tab'&&!photoReview.hidden){
+   if(e.shiftKey&&document.activeElement===photoCancel){e.preventDefault();photoSave.focus();}
+   else if(!e.shiftKey&&document.activeElement===photoSave){e.preventDefault();photoCancel.focus();}
+   else if(!photoReview.contains(document.activeElement)){e.preventDefault();photoCancel.focus();}
+  }
+ });
+ photoCancel.onclick=()=>closePhoto(true);
+ photoSave.onclick=()=>{setTimeout(()=>closePhoto(true),300);};
+ function snapshotClean(){photoToken++;photoMode=null;closePhoto();snapReal.disabled=!preferReal;if(snapshotTimer)clearTimeout(snapshotTimer);snapshotTimer=0;count.textContent='';snap.disabled=false;if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null;}download.hidden=true;download.removeAttribute('href');}
  function setReal(on){
   preferReal=Boolean(on&&stream&&!busy&&!retryPreview&&video.readyState>=2);
+  if(!preferReal&&(photoMode==='real'||!photoReview.hidden))snapshotClean();
+  snapReal.hidden=!preferReal;
+  snapReal.disabled=!preferReal||photoMode!==null;
   stage.classList.toggle('real-preview',preferReal);
   real.setAttribute('aria-pressed',String(preferReal));
   real.textContent=preferReal?'پنهان‌کردن تصویر واقعی':'نمایش تصویر واقعی دوربین';
@@ -239,28 +329,51 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
   lastArt=art;lastArtAt=reduced?0:t;
   paintMirrorArt(c,art,w,h,kind,upper.checked,lastArtAt,preferReal);
  }
- switches.forEach(btn=>btn.onclick=()=>{kind=btn.dataset.kind;switches.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));});
+ switches.forEach(btn=>btn.onclick=()=>{kind=btn.dataset.kind;mirrorControls();switches.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));});
  start.onclick=()=>begin();
  real.onclick=()=>{setReal(!preferReal);setStatus(preferReal?'تصویر واقعی فقط روی همین صفحه نمایش داده می‌شود.':'تصویر واقعی پنهان شد.');};
  demo.onclick=()=>{stop();setStatus('نمایش بدون دوربین فعال است.');};
- snap.onclick=()=>{
-  snapshotClean();snap.disabled=true;let n=3;count.textContent=n;
+ function takePhoto(useCamera){
+  if(useCamera&&(!preferReal||!stream||video.readyState<2))return;
+  snapshotClean();snap.disabled=true;snapReal.disabled=true;photoMode=useCamera?'real':'cartoon';
+  if(useCamera)setStatus('عکس واقعی بعد از شمارش فقط برای پیش‌نمایش آماده می‌شود؛ افراد اطراف ممکن است در کادر باشند.');
+  let n=3;count.textContent=n;
   function tick(){
    if(--n>0){count.textContent=n;snapshotTimer=setTimeout(tick,1000);return;}
    snapshotTimer=0;count.textContent='';
-   const ticket=token;
-   // This canvas never draws the displayed canvas or the real video.
+   const ticket=token,photoTicket=photoToken;
    const clean=document.createElement('canvas');clean.width=canvas.width;clean.height=canvas.height;
    const cc=clean.getContext('2d',{alpha:false});cc.setTransform(clean.width/w,0,0,clean.height/h,0,0);
-   paintMirrorArt(cc,lastArt&&Object.keys(lastArt).length?lastArt:demoMirror(w,h,lastArtAt),w,h,kind,upper.checked,lastArtAt,false);
+   const art=lastArt&&Object.keys(lastArt).length?lastArt:(useCamera?{}:demoMirror(w,h,lastArtAt));
+   if(useCamera){
+    if(!preferReal||!stream||video.readyState<2||!video.videoWidth||!video.videoHeight){snapshotClean();return;}
+    cc.fillStyle='#0d1825';cc.fillRect(0,0,w,h);
+    const scale=Math.min(w/video.videoWidth,h/video.videoHeight),vw=video.videoWidth*scale,vh=video.videoHeight*scale;
+    cc.save();cc.translate(w,0);cc.scale(-1,1);cc.drawImage(video,(w-vw)/2,(h-vh)/2,vw,vh);cc.restore();
+    // Overlay is drawn separately because the art painter clears its target.
+    const overlay=document.createElement('canvas');overlay.width=clean.width;overlay.height=clean.height;
+    const oc=overlay.getContext('2d');oc.setTransform(clean.width/w,0,0,clean.height/h,0,0);
+    paintMirrorArt(oc,art,w,h,kind,upper.checked,lastArtAt,true);
+    cc.drawImage(overlay,0,0,w,h);
+   }else{
+    // Cartoon-only never reads the video, displayed canvas, or real-photo canvas.
+    paintMirrorArt(cc,art,w,h,kind,upper.checked,lastArtAt,false);
+   }
    clean.toBlob(png=>{
-    if(ticket!==token)return;
-    snap.disabled=false;if(!png){setStatus('عکس آماده نشد؛ دوباره امتحان کن.');return;}
-    blobURL=URL.createObjectURL(png);download.href=blobURL;download.hidden=false;setStatus('عکس کارتونی آمادهٔ دانلود است.');download.focus();
+    if(ticket!==token||photoTicket!==photoToken||useCamera&&!preferReal)return;
+    snap.disabled=false;snapReal.disabled=!preferReal;photoMode=null;
+    if(!png){setStatus('عکس آماده نشد؛ دوباره امتحان کن.');return;}
+    if(useCamera){
+     realURL=URL.createObjectURL(png);photoPreview.src=realURL;photoSave.href=realURL;photoReview.hidden=false;photoCancel.focus();
+    }else{
+     blobURL=URL.createObjectURL(png);download.href=blobURL;download.hidden=false;setStatus('عکس کارتونی آمادهٔ دانلود است.');download.focus();
+    }
    },'image/png');
   }
   snapshotTimer=setTimeout(tick,1000);
- };
+ }
+ snap.onclick=()=>takePhoto(false);
+ snapReal.onclick=()=>takePhoto(true);
  raf=requestAnimationFrame(render);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||busy)){stop();setStatus('دوربین پس از ترک صفحه خاموش شد.');}});
  window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(raf);try{tracker?.close();}catch{}},{once:true});

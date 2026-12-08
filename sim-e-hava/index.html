@@ -121,7 +121,7 @@
 </head>
 <body><main>
 <header><div class="eyebrow">ساز مجازی · بدون ضبط تصویر</div><h1 class="air-title" dir="ltr" lang="en">Air Strings<svg class="air-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M5 10c6 0 7 11 13 11 4 0 4-5 9-5M5 16c5 0 6 8 11 8 5 0 6-14 11-14M5 23c6 0 8-11 13-11 4 0 5 7 9 7"/></svg></h1><p>با لمس صفحه یا حرکت دست جلوی دوربین سیم بساز و ساز بزن.</p></header>
-<a class="mirror-entry" href="./mirror.html"><span>تجربهٔ کارتونی</span><strong>✦ آینهٔ جادویی</strong><small>شخصیتت را انتخاب کن و تکان بخور</small></a><div class="layout"><section><div class="screen" id="screen">
+<a class="mirror-entry" href="./mirror.html?release=21"><span>تجربهٔ کارتونی</span><strong>✦ آینهٔ جادویی</strong><small>شخصیتت را انتخاب کن و تکان بخور</small></a><div class="layout"><section><div class="screen" id="screen">
 <video id="video" autoplay playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback></video><div class="grid"></div><canvas id="canvas" tabindex="0" aria-label="صفحهٔ سیم. در حالت ماوس برای رسم یک نقطه را بگیر و به نقطهٔ دیگری بکش. برای نواختن با صفحه‌کلید، فاصله را بزن."></canvas>
 <div class="hud"><span class="badge" id="handsA" hidden>دست ۱: نامشخص</span><span class="badge" id="handsB" hidden>دست ۲: نامشخص</span><span class="badge" id="stringCount">۰ سیم</span><span class="badge note" id="previewNote" title="نت سیم در حال رسم" hidden></span><span class="badge note" id="note">—</span></div>
 <button type="button" class="stage-delete" id="deleteSelected" aria-keyshortcuts="Delete" hidden><span class="fill" aria-hidden="true"></span><strong id="deleteLabel">حذف انتخاب‌شده‌ها</strong><small>لمس، کلید Delete یا مکث اشاره</small></button>
@@ -140,7 +140,7 @@
 <div class="stage-volume" role="group" aria-label="تنظیم صدای ساز"><button type="button" class="volume-nudge" id="stageVolumeDown" aria-label="کم‌کردن صدا">−</button><input id="stageVolume" aria-label="بلندی صدا" type="range" min="0" max="100" step="1" value="80"><output id="stageVolumeValue" for="stageVolume">۸۰٪</output><button type="button" class="volume-nudge" id="stageVolumeUp" aria-label="زیادکردن صدا">+</button></div>
 </div>
 <section class="stage-pane stage-help" id="stageHelp" aria-label="راهنمای تصویری ژست‌ها" hidden>
-<h2>سه حرکت</h2><ul>
+<h2>راهنمای حرکت‌ها</h2><ul><li><svg viewBox="0 0 48 27" aria-hidden="true"><path d="M7 17v-6a2 2 0 0 1 4 0v3-9a2 2 0 0 1 4 0v7-9a2 2 0 0 1 4 0v9-6a2 2 0 0 1 4 0v11a9 9 0 0 1-16 5L4 18a2 2 0 0 1 3-2zm21-4h14m-5-5 5 5-5 5"/></svg><span><b>تغییر ساز:</b> یک دست را باز و بعد انگشت‌ها را جمع کن تا منوی ساز باز شود. روی ساز دلخواه با اشاره مکث کن یا آن را لمس کن.</span></li>
 <li><svg viewBox="0 0 48 27" aria-hidden="true"><circle cx="14" cy="13" r="3"/><circle cx="34" cy="13" r="3"/><path d="M17 13h14M11 7l-6 6 6 6m26-12 6 6-6 6"/></svg><span><b>رسم:</b> شست و اشارهٔ هر دست را به هم بچسبان. دو دست را نزدیک هم بیاور، از هم باز کن و رها کن.</span></li>
 <li><svg viewBox="0 0 48 27" aria-hidden="true"><path d="M4 20h40m-20-17v13"/><circle cx="24" cy="19" r="4"/><path d="m21 12 3 4 3-4"/></svg><span><b>انتخاب:</b> اشاره را لحظه‌ای روی سیم نگه دار.</span></li>
 <li><svg viewBox="0 0 48 27" aria-hidden="true"><rect x="7" y="7" width="17" height="13" rx="4"/><path d="M13 8v5m5-5v5m10 5 13-9m-6 0h6v6"/></svg><span><b>حذف:</b> مکث روی سیم، دکمهٔ «حذف سیم منتخب» را نشان می‌دهد. آن را بزن یا با اشاره روی دکمه مکث کن.</span></li>
@@ -1585,4 +1585,4 @@ function posePoints(points,w,h,vw,vh){
  window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(frame);ac?.close().catch(()=>{});},{once:true});
 })();
 </script>
-<script defer src="./offline-button-v20.js"></script></body></html>
+<script defer src="./offline-button-v21.js"></script></body></html>
