@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131e2d"><title>آینهٔ جادویی · Air Strings</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;font:16px/1.65 Tahoma,Arial,sans-serif;color:#fcefd7;background:#111b26} [hidden]{display:none!important}
+body{margin:0} main{max-width:1070px;margin:auto;padding:14px clamp(10px,2.4vw,25px)}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 12px}
+h1{font-size:clamp(25px,6vw,48px);line-height:1.15;margin:0} p{margin:5px 0;color:#d4dfeb;font-size:13px}.eyebrow{display:block;color:#ffdd91;font-size:11px;letter-spacing:.04em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,245px);gap:10px;align-items:start}
+.stage{position:relative;isolation:isolate;overflow:hidden;border:1px solid #536a7d;border-radius:20px;aspect-ratio:16/10;min-height:270px;background:#1a2938}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0} video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.stage-info{position:absolute;top:8px;right:9px;min-height:32px;border:1px solid #748da0;border-radius:10px;padding:4px 8px;color:#ffe4a8;background:#182736e8;font-size:12px}
+#count{position:absolute;inset:38% 0 auto;text-align:center;font-size:clamp(62px,13vw,120px);font-weight:bold;line-height:1;color:#ffe49e;text-shadow:0 2px 6px #000;pointer-events:none}
+.panel{padding:10px;border:1px solid #425971;border-radius:16px;background:#1c2938}.panel h2{font-size:14px;margin:0 0 8px}.panel p{font-size:11px}
+.picks,.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.controls{grid-template-columns:1fr 1fr;margin-top:8px}
+button,.button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none;padding:6px;border:1px solid #8da4ba;border-radius:10px;background:#243b50;color:#fff4db;font:inherit;font-size:12px;cursor:pointer;touch-action:manipulation}
+button:hover,.button:hover{background:#324f68} button:focus-visible,.button:focus-visible,label:focus-within{outline:2px solid #fff3ae;outline-offset:3px} button:disabled{opacity:.55}
+.picks button{flex-direction:column;min-height:62px;font-weight:bold}.picks button[aria-pressed=true],.primary{background:#ffe5a7;color:#1b2835;border-color:#ffe5a7}.primary:hover,.picks button[aria-pressed=true]:hover{background:#fff1cc}.picks svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.setting{display:flex;align-items:center;gap:7px;min-height:44px;color:#f0e2c9;font-size:12px}.setting input{width:20px;height:20px;accent-color:#ffe5a7}
+#status{min-height:34px}.home{padding:6px 9px;white-space:nowrap} .wide{grid-column:1/-1}
+@media(max-width:680px){.layout{grid-template-columns:minmax(0,1fr)}.panel{padding:8px}.stage{min-height:230px}.picks button{min-height:52px} header{margin:0 0 8px}}
+</style>
+<main><header><div><span class="eyebrow" lang="en" dir="ltr">Air Strings · Magic Mirror</span><h1>آینهٔ جادویی</h1><p>حرکت کن و شخصیتت را زنده کن.</p></div><a href="./" class="button home">بازگشت به ساز</a></header>
+<div class="layout"><section id="stage" class="stage" aria-label="صحنهٔ کارتون">
+<video id="video" muted autoplay playsinline webkit-playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"></video><canvas id="canvas" aria-label="شخصیت کارتونی"></canvas>
+<span class="stage-info" id="badge">پیش‌نمایش نمایشی</span><output id="count" aria-live="polite"></output></section>
+<aside class="panel"><h2>شخصیتت را انتخاب کن</h2><div class="picks" role="group" aria-label="شخصیت">
+<button type="button" data-kind="robot" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M12 2v4m-4 5v2m8-2v2m-7 4h6"/></svg>ربات</button>
+<button type="button" data-kind="astronaut" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="10" r="8"/><path d="M6 9h12l-1 5H7L6 9Zm1 9-2 4m12-4 2 4M3 22h18"/></svg>فضانورد</button>
+<button type="button" data-kind="doll" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="m8 10-4 5m12-5 4 5m-8-5-6 10h12l-6-10Z"/></svg>عروسک</button>
+</div><label class="setting"><input type="checkbox" id="upper"> بالاتنه برای حالت نشسته</label>
+<div class="controls"><button id="start" type="button" class="primary">روشن‌کردن دوربین</button><button id="demo" type="button">نمایش بدون دوربین</button>
+<button id="snap" type="button" class="wide">گرفتن عکس کارتونی</button><a id="download" class="button wide" download="Air-Strings-Mirror.png" hidden>دانلود عکس کارتونی</a></div>
+<p id="status" role="status">نمایش بدون دوربین آماده است.</p><p>تصویر دوربین نمایش داده، ضبط یا ارسال نمی‌شود. عکس فقط از نقاشی کارتونی است.</p></aside></div></main>
+<script>
+/* Asset paths overridden via deployment if needed; all files same-origin by default. */
+const ASSETS={root:'./',pose:'./pose_landmarker_lite.task'};
+const MIRROR_AVATARS={
+ robot:{body:'#75d8ef',trim:'#f9f0c5',dark:'#244657',visor:'#183840',eyes:'#c8ff6d',name:'ربات'},
+ astronaut:{body:'#eee5de',trim:'#f3ba5c',dark:'#465477',visor:'#202f4a',eyes:'#abe6ff',name:'فضانورد'},
+ doll:{body:'#ce90ef',trim:'#ffdb9d',dark:'#653866',visor:'#edaf93',eyes:'#332342',name:'عروسک'}
+};
+function demoMirror(w,h,t){
+ const s=Math.min(w,h)*.42,x=w/2,y=h*.38,a=Math.sin(t*.0017)*s*.24,b=Math.cos(t*.0014)*s*.12;
+ const p=(u,v)=>({x:x+u*s,y:y+v*s});
+ return {0:p(0,-.34),11:p(-.34,0),12:p(.34,0),13:p(-.57,.22),14:p(.57,.19),15:{x:x-s*.69,y:y+b+s*.44},16:{x:x+s*.72,y:y+a+s*.38},23:p(-.23,.54),24:p(.23,.54),25:p(-.26,.80),26:p(.26,.80),27:p(-.30,1.035),28:p(.30,1.035)};
+}
+function paintMirrorArt(c,p,w,h,kind,upper,t){
+ const k=MIRROR_AVATARS[kind]||MIRROR_AVATARS.robot;
+ c.save();
+ const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1b3851');bg.addColorStop(.52,'#172a39');bg.addColorStop(1,'#392c48');
+ c.fillStyle=bg;c.fillRect(0,0,w,h);
+ c.fillStyle='#ffe9b528';for(let i=0;i<36;i++){const x=((i*389)%997)/997*w,y=((i*247)%871)/871*h;c.fillRect(x,y,1+i%3,1+i%3);}
+ if(!p[11]||!p[12]){c.restore();return;}
+ const sw=Math.max(16,Math.hypot(p[11].x-p[12].x,p[11].y-p[12].y));
+ const center=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const top=center(p[11],p[12]),base=p[23]&&p[24]?center(p[23],p[24]):{x:top.x,y:top.y+sw*.82};
+ const head=p[0]||{x:top.x,y:top.y-sw*.49};
+ const edge=(a,b,width,color)=>{if(!a||!b)return;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineWidth=width;c.strokeStyle=color;c.stroke();};
+ const dot=(a,r,color)=>{if(!a)return;c.beginPath();c.arc(a.x,a.y,r,0,Math.PI*2);c.fillStyle=color;c.fill();};
+ const slab=(a,b,size)=>{
+  if(!a||!b)return;
+  edge(a,b,size,k.dark);edge(a,b,size*.73,k.body);dot(a,size*.32,k.trim);
+ };
+ c.lineCap='round';c.lineJoin='round';
+ if(!upper)for(const [a,b,d] of [[23,25,27],[24,26,28]]){
+  slab(p[a],p[b],sw*.31);slab(p[b],p[d],sw*.27);dot(p[d],sw*.15,k.dark);if(p[d])dot({x:p[d].x,y:p[d].y-sw*.025},sw*.095,k.trim);
+ }
+ for(const [a,b,d] of [[11,13,15],[12,14,16]]){
+  slab(p[a],p[b],sw*.28);slab(p[b],p[d],sw*.24);dot(p[d],sw*.125,k.dark);dot(p[d],sw*.086,k.trim);
+ }
+ if(kind==='doll'){
+  c.beginPath();c.moveTo(base.x-sw*.79,base.y+sw*.35);c.quadraticCurveTo(base.x-sw*.35,base.y-sw*.29,base.x,base.y-sw*.24);
+  c.quadraticCurveTo(base.x+sw*.35,base.y-sw*.29,base.x+sw*.79,base.y+sw*.35);c.quadraticCurveTo(base.x,base.y+sw*.55,base.x-sw*.79,base.y+sw*.35);
+  c.fillStyle=k.dark;c.fill();c.strokeStyle=k.trim;c.lineWidth=2;c.stroke();
+ }
+ edge(top,base,sw*.82,k.dark);edge({x:top.x,y:top.y+sw*.03},base,sw*.72,k.body);
+ c.save();c.translate(top.x,top.y+sw*.25);c.rotate(Math.atan2(p[12].y-p[11].y,p[12].x-p[11].x)+(p[12].x<p[11].x?Math.PI:0));
+ c.fillStyle=k.dark;c.beginPath();c.roundRect(-sw*.22,-sw*.13,sw*.44,sw*.26,sw*.065);c.fill();
+ for(let i=0;i<3;i++)dot({x:sw*(i-1)*.12,y:0},sw*.03,k.trim);
+ c.restore();
+ const r=sw*.34,hp={x:head.x,y:head.y-sw*.055};
+ c.save();c.translate(hp.x,hp.y);
+ if(kind==='robot'){
+  edge({x:0,y:-r*.64},{x:r*.23,y:-r*1.42},r*.15,k.trim);dot({x:r*.23,y:-r*1.50},r*.14,k.trim);
+  c.fillStyle=k.dark;c.beginPath();c.roundRect(-r*1.08,-r*.85,r*2.16,r*1.70,r*.30);c.fill();
+  c.fillStyle=k.body;c.beginPath();c.roundRect(-r*.96,-r*.73,r*1.92,r*1.46,r*.25);c.fill();
+  c.fillStyle=k.visor;c.beginPath();c.roundRect(-r*.73,-r*.37,r*1.46,r*.60,r*.16);c.fill();
+ } else {
+  dot({x:0,y:0},r*1.12,k.dark);dot({x:0,y:0},r*1.01,kind==='doll'?k.visor:k.body);
+  if(kind==='astronaut'){c.beginPath();c.ellipse(0,-r*.02,r*.82,r*.61,0,0,Math.PI*2);c.fillStyle=k.visor;c.fill();edge({x:-r*.56,y:-r*.22},{x:-r*.1,y:-r*.44},r*.09,k.eyes);}
+  else {c.beginPath();c.ellipse(0,-r*.51,r*.86,r*.36,0,Math.PI,0);c.fillStyle=k.dark;c.fill();dot({x:-r*.78,y:-r*.83},r*.41,k.dark);dot({x:r*.75,y:-r*.47},r*.14,k.trim);}
+ }
+ if(kind!=='astronaut'){
+  const blink=Math.floor(t/3700)!==Math.floor((t+100)/3700);
+  for(const s of [-1,1]){if(blink)edge({x:s*r*.34-r*.085,y:0},{x:s*r*.34+r*.085,y:0},r*.06,k.eyes);else dot({x:s*r*.34,y:-r*.02},r*.105,k.eyes);}
+  if(kind==='doll'){c.beginPath();c.arc(0,r*.18,r*.165,.07,Math.PI-.07);c.strokeStyle=k.dark;c.lineWidth=r*.065;c.stroke();}
+ }
+ c.restore();c.restore();
+}
+
+(()=>{
+'use strict';
+ const by=id=>document.getElementById(id), stage=by('stage'),video=by('video'),canvas=by('canvas'),c=canvas.getContext('2d',{alpha:false}),start=by('start'),demo=by('demo'),badge=by('badge'),status=by('status'),count=by('count'),snap=by('snap'),download=by('download');
+ const switches=[...document.querySelectorAll('button[data-kind]')],upper=by('upper'),mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const input=document.createElement('canvas'),ic=input.getContext('2d',{alpha:false});
+ const probe=document.createElement('canvas');probe.width=16;probe.height=12;const pc=probe.getContext('2d',{alpha:false,willReadFrequently:true});
+ let kind='robot',stream=null,tracker=null,loading=null,busy=false,retryPreview=false,token=0,w=1,h=1,lastFrame=-Infinity,lastVideo=-1,lastSeen=-Infinity,probeAt=-Infinity,exposure=1,newPoints=null,smooth={},snapshotTimer=0,blobURL=null,lastPaint=-Infinity,hideTimer=false,raf=0;
+ function setStatus(s){if(status.textContent!==s)status.textContent=s;}
+ function setBadge(s){if(badge.textContent!==s)badge.textContent=s;}
+ function resize(){const b=stage.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,mobile?1.5:2);w=b.width;h=b.height;canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d));c.setTransform(d,0,0,d,0,0);smooth={};}
+ new ResizeObserver(resize).observe(stage);resize();
+ function snapshotClean(){if(snapshotTimer)clearTimeout(snapshotTimer);snapshotTimer=0;count.textContent='';snap.disabled=false;if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null;}download.hidden=true;download.removeAttribute('href');}
+ function stop(){
+  token++;busy=false;retryPreview=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;newPoints=null;smooth={};lastSeen=-Infinity;lastVideo=-1;probeAt=-Infinity;exposure=1;
+  start.textContent='روشن‌کردن دوربین';start.disabled=false;setBadge('پیش‌نمایش نمایشی');snapshotClean();
+ }
+ async function makeTracker(){
+  const root=new URL(ASSETS.root,location.href);
+  const api=await import(new URL('vision_bundle.mjs',root).href);
+  const files=await api.FilesetResolver.forVisionTasks(root.href.replace(/\/$/,''));
+  return api.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:new URL(ASSETS.pose,location.href).href,delegate:'CPU'},runningMode:'VIDEO',numPoses:1,outputSegmentationMasks:false,minPoseDetectionConfidence:.52,minPosePresenceConfidence:.53,minTrackingConfidence:.55});
+ }
+ function load(){if(tracker)return Promise.resolve(tracker);loading??=makeTracker().then(model=>tracker=model).finally(()=>loading=null);return loading;}
+ async function capture(media){
+  const ideal=mobile?{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24},facingMode:{ideal:'user'}}:{width:{ideal:960},height:{ideal:720},frameRate:{ideal:24}};
+  try{return await media.getUserMedia({video:ideal,audio:false});}
+  catch(e){if(!['OverconstrainedError','NotFoundError','TypeError'].includes(e.name))throw e;return media.getUserMedia({video:true,audio:false});}
+ }
+ async function begin(){
+  if(busy)return;
+  if(stream&&!retryPreview){stop();setStatus('دوربین خاموش است؛ نمایش آماده است.');return;}
+  if(!navigator.mediaDevices?.getUserMedia){setStatus('در این مرورگر دوربین در دسترس نیست؛ نمایش آزمایشی آماده است.');return;}
+  busy=true;start.disabled=true;const ticket=++token;let step='capture';const retry=retryPreview;
+  try {
+   if(!retry){
+    const request=capture(navigator.mediaDevices);
+    setStatus('در انتظار اجازهٔ دوربین…');
+    const acquired=await request;if(ticket!==token){acquired.getTracks().forEach(t=>t.stop());return;}
+    stream=acquired;for(const t of acquired.getVideoTracks())t.addEventListener('ended',()=>{if(stream!==acquired)return;stop();setStatus('ارتباط دوربین قطع شد.');},{once:true});
+   }
+   step='preview';
+   video.defaultMuted=true;video.muted=true;video.playsInline=true;video.autoplay=true;if(!retry)video.srcObject=stream;
+   await video.play();if(ticket!==token)return;
+   step='model';setStatus('در حال آماده‌کردن تشخیص حرکت…');await load();if(ticket!==token)return;
+   retryPreview=false;start.textContent='خاموش‌کردن دوربین';setStatus('دوربین روشن است. فقط کارتون دیده می‌شود.');setBadge('دنبال بدن…');
+  }catch(e){
+   if(ticket!==token)return;
+   if(step==='preview'&&!retry&&e.name==='NotAllowedError'){retryPreview=true;start.textContent='نمایش دوربین';setStatus('برای شروع تصویر یک‌بار دیگر روی دکمه بزن.');}
+   else{stop();setStatus(step==='model'?'مدل حرکت باز نشد. دوباره امتحان کن یا نمایش بدون دوربین را ببین.':e.name==='NotAllowedError'?'اجازهٔ دوربین داده نشد؛ نمایش بدون دوربین آماده است.':'دوربین آماده نشد؛ نمایش بدون دوربین آماده است.');}
+  }finally{if(ticket===token){busy=false;start.disabled=false;}}
+ }
+ function detect(now){
+  if(!stream||!tracker||retryPreview||video.readyState<2||!video.videoWidth||!video.videoHeight||now-lastFrame<94||video.currentTime===lastVideo)return;
+  lastFrame=now;lastVideo=video.currentTime;
+  const scale=Math.min(1,(mobile?384:512)/Math.max(video.videoWidth,video.videoHeight));
+  const dw=Math.max(1,Math.round(video.videoWidth*scale)),dh=Math.max(1,Math.round(video.videoHeight*scale));
+  if(input.width!==dw||input.height!==dh){input.width=dw;input.height=dh;}
+  if(pc&&now-probeAt>650){
+   probeAt=now;
+   try{
+    pc.drawImage(video,0,0,16,12);
+    const rgba=pc.getImageData(0,0,16,12).data,luma=[];
+    for(let i=0;i<rgba.length;i+=4)luma.push(.21*rgba[i]+.72*rgba[i+1]+.07*rgba[i+2]);
+    luma.sort((a,b)=>a-b);const q=luma[Math.round(luma.length*.57)],hi=luma[Math.round(luma.length*.86)];
+    exposure=q<76&&hi<199?Math.min(1.38,1+(76-q)/125):q>196?Math.max(.83,1-(q-196)/250):1;
+   }catch{exposure=1;}
+  }
+  if(exposure!==1&&'filter' in ic)ic.filter='brightness('+exposure+')';
+  ic.drawImage(video,0,0,dw,dh);
+  if(exposure!==1&&'filter' in ic)ic.filter='none';
+  const landmarks=tracker.detectForVideo(input,now).landmarks?.[0];
+  if(!landmarks)return;
+  const s=Math.min(w/video.videoWidth,h/video.videoHeight),vw=video.videoWidth*s,vh=video.videoHeight*s;
+  const out={};
+  for(const id of [0,11,12,13,14,15,16,23,24,25,26,27,28]){
+   const p=landmarks[id];if(!p||!(p.visibility>=.56)||('presence'in p&&!(p.presence>=.5))||!(p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1))continue;
+   out[id]={x:(w-vw)/2+(1-p.x)*vw,y:(h-vh)/2+p.y*vh};
+  }
+  if(out[11]&&out[12]){newPoints=out;lastSeen=now;}
+ }
+ function render(t){
+  raf=requestAnimationFrame(render);
+  if(t-lastPaint<(mobile?30:16))return;lastPaint=t;
+  try{detect(t);}catch{stop();setStatus('تشخیص حرکت متوقف شد. می‌توانی دوباره امتحان کنی.');}
+  const live=stream&&newPoints&&t-lastSeen<255;
+  if(stream&&!busy&&!retryPreview)setBadge(live?'کارتون زنده':'بدن پیدا نشد · نمایش نمونه');
+  let art;
+  if(live){
+   for(const k of Object.keys(smooth))if(!newPoints[k])delete smooth[k];
+   for(const [k,p] of Object.entries(newPoints)){
+    const o=smooth[k];smooth[k]=o?{x:o.x+(p.x-o.x)*.50,y:o.y+(p.y-o.y)*.50}:p;
+   }art=smooth;
+  } else{smooth={};art=demoMirror(w,h,reduced?0:t);}
+  paintMirrorArt(c,art,w,h,kind,upper.checked,reduced?0:t);
+ }
+ switches.forEach(btn=>btn.onclick=()=>{kind=btn.dataset.kind;switches.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));});
+ start.onclick=()=>begin();
+ demo.onclick=()=>{stop();setStatus('نمایش بدون دوربین فعال است.');};
+ snap.onclick=()=>{
+  snapshotClean();snap.disabled=true;let n=3;count.textContent=n;
+  function tick(){
+   if(--n>0){count.textContent=n;snapshotTimer=setTimeout(tick,1000);return;}
+   snapshotTimer=0;count.textContent='';
+   const ticket=token;
+   canvas.toBlob(png=>{
+    if(ticket!==token)return;
+    snap.disabled=false;if(!png){setStatus('عکس آماده نشد؛ دوباره امتحان کن.');return;}
+    blobURL=URL.createObjectURL(png);download.href=blobURL;download.hidden=false;setStatus('عکس کارتونی آمادهٔ دانلود است.');download.focus();
+   },'image/png');
+  }
+  snapshotTimer=setTimeout(tick,1000);
+ };
+ raf=requestAnimationFrame(render);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||busy)){stop();setStatus('دوربین پس از ترک صفحه خاموش شد.');}});
+ window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(raf);try{tracker?.close();}catch{}},{once:true});
+})();
+</script></html>
