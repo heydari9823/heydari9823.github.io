@@ -67,12 +67,14 @@ jobs:
           const bg=css.match(/url\('(\/assets\/orbit-stage\.[a-f0-9]{12}\.webp)'\)/);
           if(!bg)throw Error('Background not found');
           css=css.replace(bg[0],"url('data:image/webp;base64,"+Buffer.from(await(await get(bg[1])).arrayBuffer()).toString('base64')+"')");
+          s.projects = [{id: 'sim-e-hava', title: 'سیمِ هوا | Sim-e-Hava', description: 'ساز مجازی با وب‌کم و حرکت دست؛ قابل اجرا با دوربین، ماوس یا لمس.'}, ...s.projects.filter(p => p.id !== 'sim-e-hava')];
           const serialized=JSON.stringify(s).replace(/</g,'\\u003c');
           js=js.replace(/const PF_BROWSER_DEFAULTS=.*?;\nconst PF_SOCIAL_PATHS/s,()=> 'const PF_BROWSER_DEFAULTS='+serialized+';\nconst PF_SOCIAL_PATHS')
             .replace("location.protocol==='file:'?PF_BROWSER_DEFAULTS:{profile:PF_BROWSER_DEFAULTS.profile,projects:[],contacts:[]}",'PF_BROWSER_DEFAULTS')
             .replace("if(location.protocol==='file:'){document.querySelector('#manage-link').hidden=true;return}",'return;')
             .replace('/^\\/api\\/portfolio\\/media\\/[a-f0-9-]{36}$/','/^data:image\\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/');
           if(!js.includes('current=PF_BROWSER_DEFAULTS')||!js.includes('^data:image'))throw Error('Incompatible client');
+          js += `\n(()=>{const list=document.querySelector('#project-list');if(!list)return;const add=()=>{const title=Array.from(list.querySelectorAll('h3')).find(h=>h.textContent==='سیمِ هوا | Sim-e-Hava');const card=title?.closest('article');if(!card||card.querySelector('[data-sim-demo]'))return;const a=document.createElement('a');a.textContent='اجرای سیمِ هوا · Open demo';a.href='/sim-e-hava/';a.dataset.simDemo='1';card.append(a);};add();new MutationObserver(add).observe(list,{childList:true});})();`;
           const google='https://sites.google.com/view/heydari-cv';
           const other=google&&/^https:\/\/sites\.google\.com\/view\/[a-zA-Z0-9-]+(?:\/home)?\/?$/.test(google)?' · <a href="'+esc(google)+'" target="_top">Google Sites</a>':'';
           const nav='<div class="mirror-nav" aria-label="Other editions"><a href="'+base+'/" target="_top">Cloudflare</a> · <a href="'+canonical+'" target="_top">GitHub Pages</a>'+other+'</div>';
