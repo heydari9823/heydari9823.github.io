@@ -19,6 +19,13 @@ button:hover,.button:hover{background:#324f68} button:focus-visible,.button:focu
 .setting{display:flex;align-items:center;gap:7px;min-height:44px;color:#f0e2c9;font-size:12px}.setting input{width:20px;height:20px;accent-color:#ffe5a7}
 #status{min-height:34px}.home{padding:6px 9px;white-space:nowrap} .wide{grid-column:1/-1}
 @media(max-width:680px){.layout{grid-template-columns:minmax(0,1fr)}.panel{padding:8px}.stage{min-height:230px}.picks button{min-height:52px} header{margin:0 0 8px}}
+
+.stage{background:#0d1825;box-shadow:0 12px 40px #02091388}
+.stage video{inset:0;width:100%;height:100%;opacity:0;object-fit:contain;transform:scaleX(-1)}
+.stage.real-preview video{opacity:1}
+.panel #real{grid-column:1/-1}
+.real-preview-note{padding:7px 8px;border:1px solid #827356;border-radius:8px;color:#ffe7ab}
+@media(max-width:680px){.stage{aspect-ratio:4/5;min-height:290px;max-height:72svh}.stage-info{pointer-events:none}}
 </style>
 <main><header><div><span class="eyebrow" lang="en" dir="ltr">Air Strings · Magic Mirror</span><h1>آینهٔ جادویی</h1><p>حرکت کن و شخصیتت را زنده کن.</p></div><a href="./" class="button home">بازگشت به ساز</a></header>
 <div class="layout"><section id="stage" class="stage" aria-label="صحنهٔ کارتون">
@@ -30,8 +37,8 @@ button:hover,.button:hover{background:#324f68} button:focus-visible,.button:focu
 <button type="button" data-kind="doll" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="m8 10-4 5m12-5 4 5m-8-5-6 10h12l-6-10Z"/></svg>عروسک</button>
 </div><label class="setting"><input type="checkbox" id="upper"> بالاتنه برای حالت نشسته</label>
 <div class="controls"><button id="start" type="button" class="primary">روشن‌کردن دوربین</button><button id="demo" type="button">نمایش بدون دوربین</button>
-<button id="snap" type="button" class="wide">گرفتن عکس کارتونی</button><a id="download" class="button wide" download="Air-Strings-Mirror.png" hidden>دانلود عکس کارتونی</a></div>
-<p id="status" role="status">نمایش بدون دوربین آماده است.</p><p>تصویر دوربین نمایش داده، ضبط یا ارسال نمی‌شود. عکس فقط از نقاشی کارتونی است.</p></aside></div></main>
+<button id="real" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی دوربین</button><button id="snap" type="button" class="wide">گرفتن عکس کارتونی</button><a id="download" class="button wide" download="Air-Strings-Mirror.png" hidden>دانلود عکس کارتونی</a></div>
+<p id="status" role="status">نمایش بدون دوربین آماده است.</p><p class="real-preview-note">با نمایش تصویر واقعی، افراد و فضای اطراف هم روی همین صفحه دیده می‌شوند. تصویر واقعی ذخیره یا ارسال نمی‌شود؛ فایل عکس فقط کارتون است.</p><p>برای حرکت پاها، زانوها و کف پا را داخل کادر بگذار. این حالت جزئیات انگشت‌ها را دنبال نمی‌کند.</p></aside></div></main>
 <script>
 /* Asset paths overridden via deployment if needed; all files same-origin by default. */
 const ASSETS={root:'./',pose:'./pose_landmarker_lite.task'};
@@ -43,28 +50,45 @@ const MIRROR_AVATARS={
 function demoMirror(w,h,t){
  const s=Math.min(w,h)*.42,x=w/2,y=h*.38,a=Math.sin(t*.0017)*s*.24,b=Math.cos(t*.0014)*s*.12;
  const p=(u,v)=>({x:x+u*s,y:y+v*s});
- return {0:p(0,-.34),11:p(-.34,0),12:p(.34,0),13:p(-.57,.22),14:p(.57,.19),15:{x:x-s*.69,y:y+b+s*.44},16:{x:x+s*.72,y:y+a+s*.38},23:p(-.23,.54),24:p(.23,.54),25:p(-.26,.80),26:p(.26,.80),27:p(-.30,1.035),28:p(.30,1.035)};
+ return {0:p(0,-.34),11:p(-.34,0),12:p(.34,0),13:p(-.57,.22),14:p(.57,.19),15:{x:x-s*.69,y:y+b+s*.44},16:{x:x+s*.72,y:y+a+s*.38},23:p(-.23,.54),24:p(.23,.54),25:p(-.26,.80),26:p(.26,.80),27:p(-.30,1.035),28:p(.30,1.035),29:p(-.28,1.08),30:p(.29,1.08),31:p(-.41,1.12),32:p(.42,1.12)};
 }
-function paintMirrorArt(c,p,w,h,kind,upper,t){
+function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
  const k=MIRROR_AVATARS[kind]||MIRROR_AVATARS.robot;
  c.save();
  const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1b3851');bg.addColorStop(.52,'#172a39');bg.addColorStop(1,'#392c48');
- c.fillStyle=bg;c.fillRect(0,0,w,h);
- c.fillStyle='#ffe9b528';for(let i=0;i<36;i++){const x=((i*389)%997)/997*w,y=((i*247)%871)/871*h;c.fillRect(x,y,1+i%3,1+i%3);}
+ c.clearRect(0,0,w,h);
+ if(!clearBackground){
+  c.fillStyle=bg;c.fillRect(0,0,w,h);
+  const gleam=c.createRadialGradient(w*.52,h*.40,0,w*.52,h*.40,Math.max(w,h)*.55);
+  gleam.addColorStop(0,'#83deec24');gleam.addColorStop(1,'#03122273');c.fillStyle=gleam;c.fillRect(0,0,w,h);
+  c.fillStyle='#ffe9b546';for(let i=0;i<38;i++){const x=((i*389)%997)/997*w,y=((i*247)%871)/871*h;c.fillRect(x,y,1+i%2,1+i%2);}
+ }
  if(!p[11]||!p[12]){c.restore();return;}
  const sw=Math.max(16,Math.hypot(p[11].x-p[12].x,p[11].y-p[12].y));
  const center=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
  const top=center(p[11],p[12]),base=p[23]&&p[24]?center(p[23],p[24]):{x:top.x,y:top.y+sw*.82};
- const head=p[0]||{x:top.x,y:top.y-sw*.49};
+ const head=p[0];
  const edge=(a,b,width,color)=>{if(!a||!b)return;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineWidth=width;c.strokeStyle=color;c.stroke();};
  const dot=(a,r,color)=>{if(!a)return;c.beginPath();c.arc(a.x,a.y,r,0,Math.PI*2);c.fillStyle=color;c.fill();};
+ const surface=(a,b)=>{
+  const ang=Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2,dx=Math.cos(ang)*sw*.14,dy=Math.sin(ang)*sw*.14;
+  const g=c.createLinearGradient(a.x-dx,a.y-dy,a.x+dx,a.y+dy);
+  g.addColorStop(0,'#255270');g.addColorStop(.24,'#4cadc8');g.addColorStop(.46,'#b1f3fc');g.addColorStop(.56,k.body);g.addColorStop(1,'#244663');return g;
+ };
  const slab=(a,b,size)=>{
   if(!a||!b)return;
-  edge(a,b,size,k.dark);edge(a,b,size*.73,k.body);dot(a,size*.32,k.trim);
+  edge(a,b,size,k.dark);edge(a,b,size*.73,kind==='robot'?surface(a,b):k.body);
+  dot(a,size*.34,k.dark);dot(a,size*.23,k.trim);if(kind==='robot')dot(a,size*.11,'#3b627e');
+ 
  };
  c.lineCap='round';c.lineJoin='round';
- if(!upper)for(const [a,b,d] of [[23,25,27],[24,26,28]]){
-  slab(p[a],p[b],sw*.31);slab(p[b],p[d],sw*.27);dot(p[d],sw*.15,k.dark);if(p[d])dot({x:p[d].x,y:p[d].y-sw*.025},sw*.095,k.trim);
+ if(!upper)for(const [a,b,d,heel,toe] of [[23,25,27,29,31],[24,26,28,30,32]]){
+  slab(p[a],p[b],sw*.32);slab(p[b],p[d],sw*.27);
+  const from=p[heel]||p[d];if(from&&p[toe]){
+   edge(from,p[toe],sw*.24,k.dark);edge(from,p[toe],sw*.15,kind==='robot'?surface(from,p[toe]):k.body);
+   dot(p[toe],sw*.045,k.trim);
+  }
+  dot(p[d],sw*.105,k.dark);dot(p[d],sw*.066,k.trim);
  }
  for(const [a,b,d] of [[11,13,15],[12,14,16]]){
   slab(p[a],p[b],sw*.28);slab(p[b],p[d],sw*.24);dot(p[d],sw*.125,k.dark);dot(p[d],sw*.086,k.trim);
@@ -74,18 +98,31 @@ function paintMirrorArt(c,p,w,h,kind,upper,t){
   c.quadraticCurveTo(base.x+sw*.35,base.y-sw*.29,base.x+sw*.79,base.y+sw*.35);c.quadraticCurveTo(base.x,base.y+sw*.55,base.x-sw*.79,base.y+sw*.35);
   c.fillStyle=k.dark;c.fill();c.strokeStyle=k.trim;c.lineWidth=2;c.stroke();
  }
- edge(top,base,sw*.82,k.dark);edge({x:top.x,y:top.y+sw*.03},base,sw*.72,k.body);
+ if(kind==='robot'){
+  const depth=Math.hypot(base.x-top.x,base.y-top.y);
+  c.save();c.translate(top.x,top.y);c.rotate(Math.atan2(base.y-top.y,base.x-top.x)-Math.PI/2);
+  const armor=(f,color)=>{c.beginPath();c.moveTo(-sw*.51*f,0);c.lineTo(sw*.51*f,0);c.lineTo(sw*.44*f,depth*.56);c.lineTo(sw*.33*f,depth*.94);c.quadraticCurveTo(0,depth*1.12,-sw*.33*f,depth*.94);c.lineTo(-sw*.44*f,depth*.56);c.closePath();c.fillStyle=color;c.fill();};
+  armor(1,'#142d42');armor(.9,surface({x:0,y:0},{x:0,y:depth}));armor(.49,'#31536b');
+  for(const x of [-.35,.35])edge({x:x*sw,y:depth*.20},{x:x*sw*.72,y:depth*.59},Math.max(1,sw*.025),'#dbffffb8');
+  c.restore();
+ }else{edge(top,base,sw*.82,k.dark);edge({x:top.x,y:top.y+sw*.03},base,sw*.72,k.body);}
  c.save();c.translate(top.x,top.y+sw*.25);c.rotate(Math.atan2(p[12].y-p[11].y,p[12].x-p[11].x)+(p[12].x<p[11].x?Math.PI:0));
  c.fillStyle=k.dark;c.beginPath();c.roundRect(-sw*.22,-sw*.13,sw*.44,sw*.26,sw*.065);c.fill();
  for(let i=0;i<3;i++)dot({x:sw*(i-1)*.12,y:0},sw*.03,k.trim);
  c.restore();
+ if(!head){c.restore();return;}
  const r=sw*.34,hp={x:head.x,y:head.y-sw*.055};
  c.save();c.translate(hp.x,hp.y);
  if(kind==='robot'){
   edge({x:0,y:-r*.64},{x:r*.23,y:-r*1.42},r*.15,k.trim);dot({x:r*.23,y:-r*1.50},r*.14,k.trim);
   c.fillStyle=k.dark;c.beginPath();c.roundRect(-r*1.08,-r*.85,r*2.16,r*1.70,r*.30);c.fill();
-  c.fillStyle=k.body;c.beginPath();c.roundRect(-r*.96,-r*.73,r*1.92,r*1.46,r*.25);c.fill();
-  c.fillStyle=k.visor;c.beginPath();c.roundRect(-r*.73,-r*.37,r*1.46,r*.60,r*.16);c.fill();
+  const shell=c.createLinearGradient(0,-r,0,r);
+  shell.addColorStop(0,'#efffff');shell.addColorStop(.28,'#9bdef0');shell.addColorStop(.68,k.body);shell.addColorStop(1,'#2b728f');
+  c.fillStyle=shell;c.beginPath();c.roundRect(-r*.96,-r*.73,r*1.92,r*1.46,r*.25);c.fill();
+  c.fillStyle=k.visor;c.beginPath();c.roundRect(-r*.73,-r*.40,r*1.46,r*.65,r*.18);c.fill();
+  edge({x:-r*.55,y:-r*.27},{x:r*.45,y:-r*.27},r*.045,'#c9fbff7e');
+  for(const side of [-1,1]){dot({x:side*r*.97,y:-r*.09},r*.13,k.dark);dot({x:side*r*.97,y:-r*.09},r*.056,k.trim);}
+  edge({x:-r*.18,y:r*.48},{x:r*.18,y:r*.48},r*.055,k.dark);
  } else {
   dot({x:0,y:0},r*1.12,k.dark);dot({x:0,y:0},r*1.01,kind==='doll'?k.visor:k.body);
   if(kind==='astronaut'){c.beginPath();c.ellipse(0,-r*.02,r*.82,r*.61,0,0,Math.PI*2);c.fillStyle=k.visor;c.fill();edge({x:-r*.56,y:-r*.22},{x:-r*.1,y:-r*.44},r*.09,k.eyes);}
@@ -101,19 +138,26 @@ function paintMirrorArt(c,p,w,h,kind,upper,t){
 
 (()=>{
 'use strict';
- const by=id=>document.getElementById(id), stage=by('stage'),video=by('video'),canvas=by('canvas'),c=canvas.getContext('2d',{alpha:false}),start=by('start'),demo=by('demo'),badge=by('badge'),status=by('status'),count=by('count'),snap=by('snap'),download=by('download');
+ const by=id=>document.getElementById(id), stage=by('stage'),video=by('video'),canvas=by('canvas'),c=canvas.getContext('2d',{alpha:true}),real=by('real'),start=by('start'),demo=by('demo'),badge=by('badge'),status=by('status'),count=by('count'),snap=by('snap'),download=by('download');
  const switches=[...document.querySelectorAll('button[data-kind]')],upper=by('upper'),mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const input=document.createElement('canvas'),ic=input.getContext('2d',{alpha:false});
  const probe=document.createElement('canvas');probe.width=16;probe.height=12;const pc=probe.getContext('2d',{alpha:false,willReadFrequently:true});
+ let preferReal=false,lastArt=null,lastArtAt=0;
  let kind='robot',stream=null,tracker=null,loading=null,busy=false,retryPreview=false,token=0,w=1,h=1,lastFrame=-Infinity,lastVideo=-1,lastSeen=-Infinity,probeAt=-Infinity,exposure=1,newPoints=null,smooth={},snapshotTimer=0,blobURL=null,lastPaint=-Infinity,hideTimer=false,raf=0;
  function setStatus(s){if(status.textContent!==s)status.textContent=s;}
  function setBadge(s){if(badge.textContent!==s)badge.textContent=s;}
- function resize(){const b=stage.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,mobile?1.5:2);w=b.width;h=b.height;canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d));c.setTransform(d,0,0,d,0,0);smooth={};}
+ function resize(){const b=stage.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,mobile?1.5:2);w=stage.clientWidth;h=stage.clientHeight;canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d));c.setTransform(d,0,0,d,0,0);smooth={};}
  new ResizeObserver(resize).observe(stage);resize();
  function snapshotClean(){if(snapshotTimer)clearTimeout(snapshotTimer);snapshotTimer=0;count.textContent='';snap.disabled=false;if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null;}download.hidden=true;download.removeAttribute('href');}
+ function setReal(on){
+  preferReal=Boolean(on&&stream&&!busy&&!retryPreview&&video.readyState>=2);
+  stage.classList.toggle('real-preview',preferReal);
+  real.setAttribute('aria-pressed',String(preferReal));
+  real.textContent=preferReal?'پنهان‌کردن تصویر واقعی':'نمایش تصویر واقعی دوربین';
+ }
  function stop(){
   token++;busy=false;retryPreview=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;newPoints=null;smooth={};lastSeen=-Infinity;lastVideo=-1;probeAt=-Infinity;exposure=1;
-  start.textContent='روشن‌کردن دوربین';start.disabled=false;setBadge('پیش‌نمایش نمایشی');snapshotClean();
+  setReal(false);real.disabled=true;lastArt=null;start.textContent='روشن‌کردن دوربین';start.disabled=false;setBadge('پیش‌نمایش نمایشی');snapshotClean();
  }
  async function makeTracker(){
   const root=new URL(ASSETS.root,location.href);
@@ -143,7 +187,7 @@ function paintMirrorArt(c,p,w,h,kind,upper,t){
    video.defaultMuted=true;video.muted=true;video.playsInline=true;video.autoplay=true;if(!retry)video.srcObject=stream;
    await video.play();if(ticket!==token)return;
    step='model';setStatus('در حال آماده‌کردن تشخیص حرکت…');await load();if(ticket!==token)return;
-   retryPreview=false;start.textContent='خاموش‌کردن دوربین';setStatus('دوربین روشن است. فقط کارتون دیده می‌شود.');setBadge('دنبال بدن…');
+   retryPreview=false;start.textContent='خاموش‌کردن دوربین';real.disabled=false;setStatus('دوربین روشن است. تصویر واقعی تا وقتی خودت آن را روشن نکنی پنهان می‌ماند.');setBadge('دنبال بدن…');
   }catch(e){
    if(ticket!==token)return;
    if(step==='preview'&&!retry&&e.name==='NotAllowedError'){retryPreview=true;start.textContent='نمایش دوربین';setStatus('برای شروع تصویر یک‌بار دیگر روی دکمه بزن.');}
@@ -153,7 +197,7 @@ function paintMirrorArt(c,p,w,h,kind,upper,t){
  function detect(now){
   if(!stream||!tracker||retryPreview||video.readyState<2||!video.videoWidth||!video.videoHeight||now-lastFrame<94||video.currentTime===lastVideo)return;
   lastFrame=now;lastVideo=video.currentTime;
-  const scale=Math.min(1,(mobile?384:512)/Math.max(video.videoWidth,video.videoHeight));
+  const scale=Math.min(1,(mobile?480:576)/Math.max(video.videoWidth,video.videoHeight));
   const dw=Math.max(1,Math.round(video.videoWidth*scale)),dh=Math.max(1,Math.round(video.videoHeight*scale));
   if(input.width!==dw||input.height!==dh){input.width=dw;input.height=dh;}
   if(pc&&now-probeAt>650){
@@ -170,32 +214,34 @@ function paintMirrorArt(c,p,w,h,kind,upper,t){
   ic.drawImage(video,0,0,dw,dh);
   if(exposure!==1&&'filter' in ic)ic.filter='none';
   const landmarks=tracker.detectForVideo(input,now).landmarks?.[0];
-  if(!landmarks)return;
+  if(!landmarks){newPoints=null;return;}
   const s=Math.min(w/video.videoWidth,h/video.videoHeight),vw=video.videoWidth*s,vh=video.videoHeight*s;
   const out={};
-  for(const id of [0,11,12,13,14,15,16,23,24,25,26,27,28]){
-   const p=landmarks[id];if(!p||!(p.visibility>=.56)||('presence'in p&&!(p.presence>=.5))||!(p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1))continue;
+  for(const id of [0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32]){
+   const p=landmarks[id];if(!p||!(p.visibility>=(id>=25?.50:.56))||('presence'in p&&!(p.presence>=.5))||!(p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1))continue;
    out[id]={x:(w-vw)/2+(1-p.x)*vw,y:(h-vh)/2+p.y*vh};
   }
-  if(out[11]&&out[12]){newPoints=out;lastSeen=now;}
+  if(out[11]&&out[12]){newPoints=out;lastSeen=now;}else newPoints=null;
  }
  function render(t){
   raf=requestAnimationFrame(render);
   if(t-lastPaint<(mobile?30:16))return;lastPaint=t;
   try{detect(t);}catch{stop();setStatus('تشخیص حرکت متوقف شد. می‌توانی دوباره امتحان کنی.');}
   const live=stream&&newPoints&&t-lastSeen<255;
-  if(stream&&!busy&&!retryPreview)setBadge(live?'کارتون زنده':'بدن پیدا نشد · نمایش نمونه');
+  if(stream&&!busy&&!retryPreview)setBadge(live?'کارتون زنده':'بدن در کادر شناسایی نشد');
   let art;
   if(live){
    for(const k of Object.keys(smooth))if(!newPoints[k])delete smooth[k];
    for(const [k,p] of Object.entries(newPoints)){
     const o=smooth[k];smooth[k]=o?{x:o.x+(p.x-o.x)*.50,y:o.y+(p.y-o.y)*.50}:p;
    }art=smooth;
-  } else{smooth={};art=demoMirror(w,h,reduced?0:t);}
-  paintMirrorArt(c,art,w,h,kind,upper.checked,reduced?0:t);
+  } else{smooth={};art=preferReal?{}:demoMirror(w,h,reduced?0:t);}
+  lastArt=art;lastArtAt=reduced?0:t;
+  paintMirrorArt(c,art,w,h,kind,upper.checked,lastArtAt,preferReal);
  }
  switches.forEach(btn=>btn.onclick=()=>{kind=btn.dataset.kind;switches.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));});
  start.onclick=()=>begin();
+ real.onclick=()=>{setReal(!preferReal);setStatus(preferReal?'تصویر واقعی فقط روی همین صفحه نمایش داده می‌شود.':'تصویر واقعی پنهان شد.');};
  demo.onclick=()=>{stop();setStatus('نمایش بدون دوربین فعال است.');};
  snap.onclick=()=>{
   snapshotClean();snap.disabled=true;let n=3;count.textContent=n;
@@ -203,7 +249,11 @@ function paintMirrorArt(c,p,w,h,kind,upper,t){
    if(--n>0){count.textContent=n;snapshotTimer=setTimeout(tick,1000);return;}
    snapshotTimer=0;count.textContent='';
    const ticket=token;
-   canvas.toBlob(png=>{
+   // This canvas never draws the displayed canvas or the real video.
+   const clean=document.createElement('canvas');clean.width=canvas.width;clean.height=canvas.height;
+   const cc=clean.getContext('2d',{alpha:false});cc.setTransform(clean.width/w,0,0,clean.height/h,0,0);
+   paintMirrorArt(cc,lastArt&&Object.keys(lastArt).length?lastArt:demoMirror(w,h,lastArtAt),w,h,kind,upper.checked,lastArtAt,false);
+   clean.toBlob(png=>{
     if(ticket!==token)return;
     snap.disabled=false;if(!png){setStatus('عکس آماده نشد؛ دوباره امتحان کن.');return;}
     blobURL=URL.createObjectURL(png);download.href=blobURL;download.hidden=false;setStatus('عکس کارتونی آمادهٔ دانلود است.');download.focus();

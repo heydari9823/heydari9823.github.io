@@ -106,6 +106,17 @@
 .stage-undo{pointer-events:auto;min-height:44px;padding:4px 8px;touch-action:manipulation;border:1px solid #9dbbaa;border-radius:10px;background:#1a332af4;color:#fff4d9;font:inherit;font-size:11px}
 .stage-undo[hidden]{display:none}
 .stage-undo:focus-visible{outline:2px solid #fff4d6;outline-offset:3px}
+
+.air-chooser{position:absolute;z-index:11;bottom:var(--chooser-bottom,57px);left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));padding:8px;background:#193129f7;border:1px solid #bdd5bf;border-radius:12px;box-shadow:0 10px 24px #0007}
+.air-chooser[hidden]{display:none}
+.air-chooser-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:bold}
+.air-chooser .instrument-bank{grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px}
+.air-chooser .instrument-icon{font-size:11px;min-height:62px;position:relative;overflow:hidden}
+.air-chooser .instrument-icon svg{width:24px;height:24px}
+.air-chooser-close{min-width:44px;min-height:44px;background:transparent;border:0;color:#ffe8b5;font-size:22px;border-radius:8px;cursor:pointer}
+.air-chooser-close:focus-visible{outline:2px solid #ffe8b5}
+.air-chooser p{font-size:11px;color:#dcf2e5;margin:0 0 5px}
+@media(max-width:460px){.air-chooser .instrument-icon{font-size:9px;min-height:55px}.air-chooser{padding:5px}}
 .mirror-entry{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px;width:fit-content;max-width:100%;margin:12px 0 16px;padding:8px 14px;min-height:44px;background:#28213a;color:#fff4ea;border:1px solid #ba90e3;border-radius:12px;text-decoration:none}.mirror-entry span{font-size:.72rem;border:1px solid #aa85cf;border-radius:20px;padding:3px 7px}.mirror-entry small{color:#ead9fb}.mirror-entry:hover strong{text-decoration:underline}.mirror-entry:focus-visible{outline:2px solid #fff3fe;outline-offset:3px}</style>
 </head>
 <body><main>
@@ -147,12 +158,13 @@
 </section>
 <div id="kioskActive" class="kiosk-active" aria-label="کنترل نمایشگاه" hidden><button type="button" id="kioskReturn">بازگشت به شروع</button><button type="button" id="kioskLeave">خروج از نمایشگاه</button></div>
 <a class="air-signature stage-credit" href="https://github.com/heydari9823" target="_blank" rel="noopener noreferrer" aria-label="پروژهٔ حسین حیدری در گیت‌هاب"><svg class="air-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M5 10c6 0 7 11 13 11 4 0 4-5 9-5M5 16c5 0 6 8 11 8 5 0 6-14 11-14M5 23c6 0 8-11 13-11 4 0 5 7 9 7"/></svg><span>پروژهٔ حسین حیدری</span></a>
+<section class="air-chooser" role="region" aria-labelledby="chooserTitle" id="airChooser" hidden><div class="air-chooser-title"><span id="chooserTitle">سازِ سیم‌های بعدی</span><button type="button" class="air-chooser-close" id="closeChooser" aria-label="بستن انتخاب ساز">×</button></div><p>با لمس انتخاب کن یا اشاره را روی ساز نگه دار.</p><div id="chooserBank" class="instrument-bank" role="group" aria-label="سازِ سیم‌های بعدی"><button type="button" class="instrument-icon" data-inst="guitar" aria-label="گیتار" title="گیتار" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 21 7 11 17m7-13 2-2 2 2-2 2M8 11c-2-2-4-.7-5 1-2 3-.8 6 1.5 8s5.2 2.4 7.6.1c1.7-1.6 1.6-3.5-.3-5.3"/><circle cx="8.5" cy="15.5" r="1.5"/></svg><span>گیتار</span></button><button type="button" class="instrument-icon" data-inst="piano" aria-label="پیانو" title="پیانو" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6m4.5-6v6M7.5 5v8M12 5v8m4.5-8v8"/></svg><span>پیانو</span></button><button type="button" class="instrument-icon" data-inst="harp" aria-label="چنگ" title="چنگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M6 17c0-6 1-11 5-13 3-1.5 5-.5 7 1.7M7 17l11-11v11m-3-7v7m-3-4v4"/></svg><span>چنگ</span></button><button type="button" class="instrument-icon" data-inst="organ" aria-label="ارگ" title="ارگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M3 11h18M7 11v7m3-7v7m4-7v7m3-7v7M7 8h3m5 0h2m-11 10v2m13-2v2"/></svg><span>ارگ</span></button><button type="button" class="instrument-icon" data-inst="handpan" aria-label="هنگ‌درام" title="هنگ‌درام" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c1-5 4-8 9-8s8 3 9 8c0 3-4 5-9 5s-9-2-9-5Z"/><path d="M3 14c3 2 6 2 9 2s6 0 9-2"/><ellipse cx="12" cy="10" rx="2.6" ry="1.1"/><path d="M7 12.5h1.8m6.4 0H17"/></svg><span>هنگ‌درام</span></button></div></section>
 <button type="button" class="stage-full" id="full" aria-pressed="false" aria-label="تمام‌صفحه">تمام‌صفحه ⛶</button>
 </div><p class="below" id="hint"><b>با لمس:</b> یک انگشت را بکش یا دو انگشت را باز کن. <b>با دوربین:</b> شست و اشارهٔ هر دو دست را به هم بچسبان و دست‌ها را باز کن.</p></section>
 <aside class="panel"><button type="button" class="primary" id="camera">روشن‌کردن دوربین</button>
 <button type="button" class="kiosk-mode" id="kioskMode" aria-pressed="false">حالت نمایشگاهی</button><p id="cameraMsg" role="status">دوربین خاموش است؛ ماوس آماده است.</p>
 <ol><li><strong>با لمس صفحه:</strong> یک انگشت را روی صفحه بکش و رها کن، یا دو انگشت را روی صفحه بگذار، باز کن و یکی را بردار. روی سیم بزن تا صدا بدهد.</li><li><strong>با دوربین:</strong> شست و اشارهٔ هر دو دست را ببند، دست‌ها را باز کن و برای ثابت شدن سیم، انگشت‌ها را رها کن.</li><li><strong>بنواز:</strong> نوک اشاره را از روی سیم‌ها رد کن.</li><li><strong>انتخاب:</strong> اشاره را کمی به دوربین نزدیک و بعد دور کن؛ یا روی سیم لحظه‌ای ثابت بمان. سیم حلقه‌دار و بی‌صدا می‌شود. برای برگرداندن صدا، اشاره را دور کن، برگرد و کمی بیشتر روی همان سیم مکث کن.</li><li><strong>حذف:</strong> بعد از انتخاب، روی «حذف انتخاب‌شده‌ها» بزن، اشاره را روی دکمه نگه دار، یا کلید Delete را بزن.</li></ol>
-<div class="instrument-choice"><div class="instrument-title">سازِ سیم‌های بعدی</div><div id="instrumentButtons" class="instrument-bank" role="group" aria-label="سازِ سیم‌های بعدی"><button type="button" class="instrument-icon" data-inst="guitar" aria-label="گیتار" title="گیتار" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 21 7 11 17m7-13 2-2 2 2-2 2M8 11c-2-2-4-.7-5 1-2 3-.8 6 1.5 8s5.2 2.4 7.6.1c1.7-1.6 1.6-3.5-.3-5.3"/><circle cx="8.5" cy="15.5" r="1.5"/></svg><span>گیتار</span></button><button type="button" class="instrument-icon" data-inst="piano" aria-label="پیانو" title="پیانو" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6m4.5-6v6M7.5 5v8M12 5v8m4.5-8v8"/></svg><span>پیانو</span></button><button type="button" class="instrument-icon" data-inst="harp" aria-label="چنگ" title="چنگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M6 17c0-6 1-11 5-13 3-1.5 5-.5 7 1.7M7 17l11-11v11m-3-7v7m-3-4v4"/></svg><span>چنگ</span></button><button type="button" class="instrument-icon" data-inst="organ" aria-label="ارگ" title="ارگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M3 11h18M7 11v7m3-7v7m4-7v7m3-7v7M7 8h3m5 0h2m-11 10v2m13-2v2"/></svg><span>ارگ</span></button><button type="button" class="instrument-icon" data-inst="handpan" aria-label="هنگ‌درام" title="هنگ‌درام" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c1-5 4-8 9-8s8 3 9 8c0 3-4 5-9 5s-9-2-9-5Z"/><path d="M3 14c3 2 6 2 9 2s6 0 9-2"/><ellipse cx="12" cy="10" rx="2.6" ry="1.1"/><path d="M7 12.5h1.8m6.4 0H17"/></svg><span>هنگ‌درام</span></button></div></div><div class="volume-row"><label for="volume">بلندی صدا</label><input id="volume" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue" for="volume">۸۰٪</output></div><div class="instrument-row"><label for="profile">کیفیت دوربین</label><select id="profile"><option value="lite">سبک</option><option value="hd">استاندارد</option></select></div><div class="instrument-row"><label for="players">حالت رسم</label><select id="players"><option value="solo">یک نفر</option><option value="coop">دو نفر، یک سیم</option></select></div><div class="instrument-row"><label for="palette">رنگ سیم‌ها</label><select id="palette"><option value="neutral">فلزی روشن</option><option value="mint">سبز روشن</option><option value="gold">کهربایی</option><option value="ice">آبی روشن</option></select></div><div class="buttons"><button type="button" id="look" aria-pressed="false">دوربین: طبیعی</button></div>
+<div class="instrument-choice"><button type="button" id="openChooser">انتخاب ساز روی صحنه</button><label>جنس سیم بعدی <select id="material"><option value="alternate">یکی‌درمیان</option><option value="thread">نخی</option><option value="metal">فلزی</option></select></label><div class="instrument-title">سازِ سیم‌های بعدی</div><div id="instrumentButtons" class="instrument-bank" role="group" aria-label="سازِ سیم‌های بعدی"><button type="button" class="instrument-icon" data-inst="guitar" aria-label="گیتار" title="گیتار" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 21 7 11 17m7-13 2-2 2 2-2 2M8 11c-2-2-4-.7-5 1-2 3-.8 6 1.5 8s5.2 2.4 7.6.1c1.7-1.6 1.6-3.5-.3-5.3"/><circle cx="8.5" cy="15.5" r="1.5"/></svg><span>گیتار</span></button><button type="button" class="instrument-icon" data-inst="piano" aria-label="پیانو" title="پیانو" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6m4.5-6v6M7.5 5v8M12 5v8m4.5-8v8"/></svg><span>پیانو</span></button><button type="button" class="instrument-icon" data-inst="harp" aria-label="چنگ" title="چنگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M6 17c0-6 1-11 5-13 3-1.5 5-.5 7 1.7M7 17l11-11v11m-3-7v7m-3-4v4"/></svg><span>چنگ</span></button><button type="button" class="instrument-icon" data-inst="organ" aria-label="ارگ" title="ارگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M3 11h18M7 11v7m3-7v7m4-7v7m3-7v7M7 8h3m5 0h2m-11 10v2m13-2v2"/></svg><span>ارگ</span></button><button type="button" class="instrument-icon" data-inst="handpan" aria-label="هنگ‌درام" title="هنگ‌درام" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c1-5 4-8 9-8s8 3 9 8c0 3-4 5-9 5s-9-2-9-5Z"/><path d="M3 14c3 2 6 2 9 2s6 0 9-2"/><ellipse cx="12" cy="10" rx="2.6" ry="1.1"/><path d="M7 12.5h1.8m6.4 0H17"/></svg><span>هنگ‌درام</span></button></div></div><div class="volume-row"><label for="volume">بلندی صدا</label><input id="volume" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue" for="volume">۸۰٪</output></div><div class="instrument-row"><label for="profile">کیفیت دوربین</label><select id="profile"><option value="lite">سبک</option><option value="hd">استاندارد</option></select></div><div class="instrument-row"><label for="players">حالت رسم</label><select id="players"><option value="solo">یک نفر</option><option value="coop">دو نفر، یک سیم</option></select></div><div class="instrument-row"><label for="palette">رنگ سیم‌ها</label><select id="palette"><option value="neutral">فلزی روشن</option><option value="mint">سبز روشن</option><option value="gold">کهربایی</option><option value="ice">آبی روشن</option></select></div><div class="buttons"><button type="button" id="look" aria-pressed="false">دوربین: طبیعی</button></div>
 <label class="low-motion-choice"><input type="checkbox" id="lowMotion" aria-describedby="lowMotionNote"> کنترل کم‌حرکت</label><p class="low-motion-note" id="lowMotionNote">با دوربین، اشاره را روی سیم یا ساز نگه دار تا نوار کامل شود. برای عمل بعد، اول از هدف بیرون برو.</p><div class="buttons"><button type="button" id="poseToggle" aria-pressed="false">حالت بدن: خاموش</button></div><p id="poseStatus" role="status" hidden></p><details class="camera-details"><summary>جزئیات دوربین</summary><span id="resolution" title="وضوح ورودی واقعی دوربین" dir="ltr" hidden></span><span id="fps" title="نرخ تقریبی تحلیل دست، نه نرخ ضبط" dir="ltr" hidden></span></details>
 </aside></div>
 <footer>تصویر فقط در مرورگر پردازش می‌شود؛ برنامه فیلم را ارسال یا ذخیره نمی‌کند. برای دانلود مدل تشخیص دست، حالت دوربین به اینترنت نیاز دارد. حالت ماوس آفلاین کار می‌کند. فاصله از روی تصویر سنجیده می‌شود، نه بر حسب سانتی‌متر. <a class="air-signature air-page-credit" href="https://github.com/heydari9823" target="_blank" rel="noopener noreferrer" aria-label="پروژهٔ حسین حیدری در گیت‌هاب"><svg class="air-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M5 10c6 0 7 11 13 11 4 0 4-5 9-5M5 16c5 0 6 8 11 8 5 0 6-14 11-14M5 23c6 0 8-11 13-11 4 0 5 7 9 7"/></svg><span>پروژهٔ حسین حیدری</span></a> <a href="./MediaPipe-NOTICE.txt">دربارهٔ مدل دست</a> · <a href="./Audio-NOTICE.txt">منبع صداها</a> · <a href="./Pose-NOTICE.txt">دربارهٔ مدل بدن</a><div style="margin-top:10px"><button type="button" id="keepOffline" hidden>ذخیره برای آفلاین</button> <span id="offlineState" role="status"></span></div></footer>
@@ -179,8 +191,9 @@ function pluckCross(previous,next,string,elapsed=35){
  const u=-a.side/normal;
  if(u<0||u>1)return null;
  const t=a.t+(b.t-a.t)*u;
- return t>=0&&t<=1?{t,u,force:clamp(.19+Math.abs(normal)*31/(Math.max(20,elapsed)*39),.23,1),direction:Math.sign(normal)}:null;
+ return t>=0&&t<=1?{t,u,force:strikeForce(Math.abs(normal),elapsed),direction:Math.sign(normal)}:null;
 }
+function strikeForce(travel,elapsed){const v=travel/Math.max(13,Math.min(145,Number.isFinite(elapsed)?elapsed:35));return clamp(.20+.80*(1-Math.exp(-v/1.10)),.23,1);}
 function orderedCrossings(previous,next,strings,eligible=()=>true,elapsed=35){
  if(!previous||!next||distance(previous,next)<2.65)return [];
  const hits=[];
@@ -335,11 +348,34 @@ function updateCoop(s,hands,now,w,h,cfg) {
  return null;
 }
 
+function stringMaterial(choice,id){return choice==='thread'||choice==='metal'?choice:id%2?'thread':'metal';}
+function chooserGesture(g,hands,now,enabled){
+ if(!enabled||hands.length!==1){g.hand=null;return false;}
+ const h=hands[0],count=h.fingers;
+ if(!h.wrist||!h.indexReliable||!Number.isFinite(count)){g.hand=null;return false;}
+ if(g.hand!==h.id||now-g.last>185){
+  g.hand=h.id;g.start=null;g.armedAt=null;g.closedAt=null;g.latched=false;g.origin=h.wrist;
+ }
+ g.last=now;
+ if(g.latched)return false;
+ if(count>=4&&!h.pinch&&!h.fist){
+  g.start??=now;g.origin=h.wrist;
+  if(now-g.start>=105)g.armedAt=now;
+  g.closedAt=null;return false;
+ }
+ g.start=null;
+ if(g.armedAt==null||now-g.armedAt>1050||distance(g.origin,h.wrist)>Math.max(33,h.palmSize*1.12)){g.armedAt=null;g.closedAt=null;return false;}
+ if(count<=1&&(h.fist||h.pinch||!h.extended)){
+  g.closedAt??=now;
+  if(now-g.closedAt>=63){g.latched=true;return true;}
+ } else g.closedAt=null;
+ return false;
+}
 function addString(state,s,wide,tall=wide){
  const id=state.nextId++,instrument=state.instrument||'guitar';
  const pitch=lengthPitch(distance(s.a,s.b),wide,instrument);
  const thickness=clamp(Number.isFinite(s.thickness)?s.thickness:DEPTH_WIDTH_DEFAULT,DEPTH_WIDTH_MIN,DEPTH_WIDTH_MAX);
- const item={id,a:s.a,b:s.b,...pitch,instrument,thickness,flash:null,lastPluck:-Infinity};
+ const item={id,a:s.a,b:s.b,...pitch,instrument,thickness,material:stringMaterial(state.material,id),color:state.newColor||STRING_WHITE,flash:null,lastPluck:-Infinity};
  state.strings.push(item);
  return item;
 }
@@ -829,6 +865,7 @@ function handpanSample(rate,hz,force,position){
  const del={id:null,since:0,last:0,progress:0,armed:false},delButton=by('deleteSelected');
  const palettes={neutral:STRING_WHITE,mint:'#aaf6d1',gold:'#ffd58f',ice:'#a9ddff'};
  let lineColor=palettes.neutral,lastDeleteCount=0;
+ const openPalm={hand:null};const chooser=by('airChooser');
  let instrument='guitar',cameraLook='natural',nextTrack=1,w=1,h=1,lastW=1,lastH=1,drawing=null,pointer=null,landmarker,stream,ac,master,volume=80,busy=false,previewRetry=false,frame=0,lastVideo=-1,tracks=[],lastFrame=0,activeVoices=0;
  const stageStatus=by('stageStatus'), full=by('full'), format=n=>new Intl.NumberFormat('fa-IR').format(n); 
  const detectorFrame=document.createElement('canvas'),detectorCanvas=detectorFrame.getContext('2d',{alpha:false});
@@ -895,7 +932,7 @@ function handpanSample(rate,hz,force,position){
   lastW=w;lastH=h;pointer=null;tracks=[];
  }
  new ResizeObserver(resize).observe(screen);resize();
- function canDelete(){return deleteAllowed(state,gesture,coopOn,drawing,touches.points.size);}
+ function canDelete(){return chooser.hidden&&deleteAllowed(state,gesture,coopOn,drawing,touches.points.size);}
  function deleteBounds(){
   const target=delButton.getBoundingClientRect(),base=canvas.getBoundingClientRect();
   return {left:target.left-base.left,right:target.right-base.left,top:target.top-base.top,bottom:target.bottom-base.top};
@@ -964,7 +1001,8 @@ function handpanSample(rate,hz,force,position){
   if(kioskStage==='idle'||e.key!=='Delete'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
   if(executeDelete())e.preventDefault();
  });
- by('palette').onchange=e=>{lineColor=palettes[e.target.value]??palettes.neutral;};
+ by('palette').onchange=e=>{lineColor=state.newColor=palettes[e.target.value]??palettes.neutral;};
+ by('material').onchange=e=>{state.material=e.target.value;};
  function setHint(){
   syncDeleteTarget();
   by('stringCount').textContent=format(state.strings.length)+' سیم';
@@ -978,11 +1016,11 @@ function handpanSample(rate,hz,force,position){
  }
  const instrumentNames={piano:'پیانو',harp:'چنگ',guitar:'گیتار',organ:'ارگ',handpan:'هنگ‌درام'};
  const instrumentButtons=[...document.querySelectorAll('button[data-inst]')];
- const stageBank=by('stageInstrumentButtons'),stageInstruments=[...stageBank.querySelectorAll('button')],aimRing=by('aimRing');
+ const stageBank=by('stageInstrumentButtons'),stageInstruments=[...stageBank.querySelectorAll('button')],chooserBank=by('chooserBank'),chooserInstruments=[...chooserBank.querySelectorAll('button')],aimRing=by('aimRing');
  let lastAimUI=null;
  function paintAim(){
   if(aim.active?.id===lastAimUI&&!lastAimUI)return;
-  for(const button of stageInstruments){
+  for(const button of [...stageInstruments,...chooserInstruments]){
    const on=aim.active?.id===button.dataset.inst;
    if(on){button.dataset.aiming='true';button.style.setProperty('--aim-progress',aim.active.progress.toFixed(3));}
    else if(button.dataset.aiming){delete button.dataset.aiming;button.style.removeProperty('--aim-progress');}
@@ -990,15 +1028,15 @@ function handpanSample(rate,hz,force,position){
   lastAimUI=aim.active?.id??null;
  }
  function positionAimBank(){
-  if(!stream||!video.videoWidth){for(const key of ['--aim-x','--aim-y','--aim-height'])screen.style.removeProperty(key);return;}
+  if(!stream||!video.videoWidth){for(const key of ['--aim-x','--aim-y','--aim-height','--chooser-bottom'])screen.style.removeProperty(key);return;}
   const b=frameBounds();
   const top=Math.max(7,b.top+4),bottom=Math.min(h-6,b.bottom-4);
-  const props={'--aim-x':Math.max(7,b.left+5)+'px','--aim-y':top+'px','--aim-height':Math.max(50,bottom-top)+'px'};
+  const props={'--aim-x':Math.max(7,b.left+5)+'px','--aim-y':top+'px','--aim-height':Math.max(50,bottom-top)+'px','--chooser-bottom':Math.max(57,h-b.bottom+9)+'px'};
   for(const [k,v] of Object.entries(props))if(screen.style.getPropertyValue(k)!==v)screen.style.setProperty(k,v);
  }
  function showAimRing(next){
   const one=next.length===1?next[0]:null;
-  const tip=one?.indexReliable&&!one.pinch&&!one.fist&&one.index&&(lowMotion&&!state.draw||del.id===one.id||gesture.point?.handId===one.id)?one.index:null;
+  const tip=one?.indexReliable&&!one.pinch&&!one.fist&&one.index&&((!chooser.hidden||lowMotion)&&!state.draw||del.id===one.id||gesture.point?.handId===one.id)?one.index:null;
   if(!tip){if(!aimRing.hidden)aimRing.hidden=true;return;}
   aimRing.style.left=tip.x+'px';aimRing.style.top=tip.y+'px';
   if(aimRing.hidden)aimRing.hidden=false;
@@ -1007,15 +1045,16 @@ function handpanSample(rate,hz,force,position){
   let targets=[];
   positionAimBank();
   if(enabled){
-   const base=canvas.getBoundingClientRect(),clip=stageBank.getBoundingClientRect();
-   targets=stageInstruments.map(button=>{
+   const activeBank=chooser.hidden?stageBank:chooserBank;
+   const base=canvas.getBoundingClientRect(),clip=activeBank.getBoundingClientRect();
+   targets=(chooser.hidden?stageInstruments:chooserInstruments).map(button=>{
     const r=button.getBoundingClientRect(),top=Math.max(r.top,clip.top),bottom=Math.min(r.bottom,clip.bottom);
     return {id:button.dataset.inst,rect:{left:r.left-base.left,right:r.right-base.left,top:top-base.top,bottom:bottom-base.top}};
    }).filter(t=>t.rect.bottom-t.rect.top>=18);
   }
-  const picked=targetDwell(aim,next,targets,now,enabled);
+  const picked=targetDwell(aim,chooser.hidden?next:next.filter(h=>h.extended||h.almostExtended),targets,now,enabled);
   paintAim();
-  if(picked)setInstrument(picked);
+  if(picked){setInstrument(picked);if(!chooser.hidden)setChooser(false);}
   return Boolean(picked||aim.active||aim.latched&&next.length===1&&targets.some(t=>t.id===aim.latched&&next[0].index&&inside(next[0].index,t.rect,7)));
  }
  by('lowMotion').onchange=e=>{
@@ -1048,7 +1087,19 @@ function handpanSample(rate,hz,force,position){
   void soundOn().catch(()=>{});
   message('سازِ سیم‌های بعدی: '+instrumentNames[instrument]+(['harp','organ','handpan'].includes(instrument)?' (مدل‌سازی‌شده)':''));
  }
- for(const button of instrumentButtons)button.onclick=()=>setInstrument(button.dataset.inst);
+ function setChooser(open,keyboard=false){
+  if(open&&(state.draw||drawing||touches.points.size||kioskStage==='idle'))return;
+  chooser.hidden=!open;aim.active=null;aim.latched=null;lastAimUI=null;
+  for(const b of [...chooserInstruments,...stageInstruments]){delete b.dataset.aiming;b.style.removeProperty('--aim-progress');}
+  gesture.point=null;resetDeleteDwell(del,true);updateDeleteProgress();syncDeleteTarget();
+  if(keyboard){if(open)chooserInstruments.find(b=>b.dataset.inst===instrument)?.focus({preventScroll:true});else canvas.focus({preventScroll:true});}
+ }
+ by('openChooser').onclick=()=>setChooser(true,true);
+ by('closeChooser').onclick=()=>setChooser(false,true);
+ for(const button of instrumentButtons)button.onclick=()=>{
+  setInstrument(button.dataset.inst);
+  if(!chooser.hidden)setChooser(false,true);
+ };
  by('stageHelpButton').onclick=()=>setStagePane(by('stageHelp').hidden?'help':null);
  by('look').onclick=()=>{
   cameraLook=cameraLook==='natural'?'studio':'natural';
@@ -1077,7 +1128,7 @@ function handpanSample(rate,hz,force,position){
   screen.classList.add('expanded');fullscreenState();
  };
  document.addEventListener('fullscreenchange',fullscreenState);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(screen.classList.contains('expanded')||document.fullscreenElement===screen))void exitStage();});
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!chooser.hidden){setChooser(false,true);return;}if(screen.classList.contains('expanded')||document.fullscreenElement===screen)void exitStage();});
  async function soundOn(){
   const A=window.AudioContext||window.webkitAudioContext;if(!A)throw Error('audio unsupported');
   if(!ac){ac=new A();master=masterAudio(ac,volume);}
@@ -1154,7 +1205,7 @@ function handpanSample(rate,hz,force,position){
   state.draw=false;state.preview=null;state.depthWidth=null;state.missingSince=null;state.unpinchSince=null;
   gesture.point=null;resetDeleteDwell(del,true);
  }
- canvas.addEventListener('pointerdown',async e=>{const p=position(e);capture(e);
+ canvas.addEventListener('pointerdown',async e=>{if(!chooser.hidden)return;const p=position(e);capture(e);
   if(e.pointerType==='touch'){
    hushCameraForTouch();
    beginScreenTouch(touches,e.pointerId,p,state.strings);setHint();
@@ -1172,11 +1223,11 @@ function handpanSample(rate,hz,force,position){
    play(hit.string,hit.force,hit.t,false,{direction:hit.direction,delay:Math.min(.017,(hit.u-first)*.021)});
   }
  }
- canvas.addEventListener('pointermove',e=>{const p=position(e);
+ canvas.addEventListener('pointermove',e=>{if(!chooser.hidden)return;const p=position(e);
   if(e.pointerType==='touch'){updateScreenTouch(touches,e.pointerId,p);return;}
   if(drawing){if(distance(drawing.start,p)>=37)state.preview=ordered(drawing.start,p);}
-  else if(!state.draw)sweep(pointer,p);
-  pointer=p;
+  else if(!state.draw)sweep(pointer,p,undefined,e.timeStamp-(pointer?.time??e.timeStamp-35));
+  pointer={...p,time:e.timeStamp};
  });
  function finishTouch(e,cancel=false){
   const action=endScreenTouch(touches,e.pointerId,position(e),cancel);
@@ -1186,6 +1237,7 @@ function handpanSample(rate,hz,force,position){
   setHint();
  }
  canvas.addEventListener('pointerup',e=>{
+  if(!chooser.hidden)return;
   if(e.pointerType==='touch'){finishTouch(e);return;}
   if(!drawing)return;
   if(state.preview)addString(state,state.preview,w,h);
@@ -1298,6 +1350,7 @@ function posePoints(points,w,h,vw,vh){
  function stop(){
   aim.active=null;aim.latched=null;paintAim();
   invalidatePose();if(poseOn)poseMessage('برای تشخیص بدن، دوربین را روشن کن.');
+  if(!chooser.hidden)setChooser(false);
   stream?.getTracks().forEach(t=>t.stop());stream=null;previewRetry=false;video.srcObject=null;tracks=[];lastVideo=-1;positionAimBank();showAimRing([]);
   drawing=null;state.draw=false;state.preview=null;state.depthWidth=null;coopState={};screen.classList.remove('live');
   by('resolution').hidden=true;fpsLabel.hidden=true;handBadges.forEach(b=>b.hidden=true);camera.textContent='روشن‌کردن دوربین';setHint();
@@ -1424,16 +1477,17 @@ function posePoints(points,w,h,vw,vh){
    const v=prior?hand(result.landmarks[i],prior):p;
    v.id=prior?.id??nextTrack++;
    v.fingerStatus=stableFingerCount(prior?.fingerStatus,fingerCount(result.landmarks[i]),now);
-   v.sampleAt=now;
+   v.sampleAt=video.currentTime*1000;
    v.visualDepth=smoothPalmDepth(prior?.visualDepth,v.depthSample,now);
    v.canStrum=!v.fist&&!v.pinch&&(v.extended||(prior?.extended&&v.almostExtended));
-   v.stroke=strumMotion(prior,v,now,w,h);
+   v.stroke=strumMotion(prior,v,v.sampleAt,w,h);
    return v;
   });
   const was=state.draw;state.changed=false;
   const bothPinching=next.length===2&&next.every(p=>p.pinch);
   const screenTouch=touches.points.size>0||now<touchQuietUntil;
-  if(!screenTouch){
+  if(chooserGesture(openPalm,next,now,chooser.hidden&&!screenTouch&&!state.draw&&!drawing&&!coopOn))setChooser(true);
+  if(!screenTouch&&chooser.hidden){
    if(coopOn){
     const made=updateCoop(coopState,next,now,w,h,cfg);
     if(made){addString(state,made,w,h);state.changed=true;}
@@ -1442,16 +1496,16 @@ function posePoints(points,w,h,vw,vh){
   }
   if(state.changed||state.draw!==was)setHint();
   const strumming=next.filter(p=>p.stroke);
-  const available=!screenTouch&&!state.draw&&!state.changed&&!bothPinching&&!coopOn;
+  const available=chooser.hidden&&!screenTouch&&!state.draw&&!state.changed&&!bothPinching&&!coopOn;
   const handlingDelete=handleDeleteCamera(next,now,available);
-  const handlingTarget=handleTargetAim(next,now,lowMotion&&!screenTouch&&!state.draw&&!state.changed&&!bothPinching);
+  const handlingTarget=handleTargetAim(next,now,(!chooser.hidden||lowMotion)&&!screenTouch&&!state.draw&&!state.changed&&!bothPinching);
   const action=gestureAction(gesture,next,state.strings,now,available&&!handlingDelete&&!handlingTarget,w,lowMotion);
   if(action?.type==='select'){
    if(action.selected)stopVoices(action.id);
    message(action.selected?'سیم انتخاب شد و فعلاً بی‌صداست.':'سیم دوباره آمادهٔ نواختن است.');
    setHint();
   }
-  if(!handlingTarget&&!handlingDelete&&!screenTouch&&!state.draw&&!state.changed&&!bothPinching)for(const p of strumming)sweep(p.stroke.a,p.stroke.b,action?.type==='select'?action.id:null,p.stroke.elapsed);
+  if(chooser.hidden&&!handlingTarget&&!handlingDelete&&!screenTouch&&!state.draw&&!state.changed&&!bothPinching)for(const p of strumming)sweep(p.stroke.a,p.stroke.b,action?.type==='select'?action.id:null,p.stroke.elapsed);
   const actual=video.videoWidth+'×'+video.videoHeight,res=by('resolution');
   if(res.textContent!==actual)res.textContent=actual;
   tracks=next;showAimRing(next);updateHandBadges(next);
@@ -1492,8 +1546,10 @@ function posePoints(points,w,h,vw,vh){
      ctx.lineTo(p.x-(b.y-a.y)*off/l,p.y+(b.x-a.x)*off/l);
     }
    } else ctx.lineTo(b.x,b.y);
-   const gauge=clamp(string.thickness??DEPTH_WIDTH_DEFAULT,DEPTH_WIDTH_MIN,DEPTH_WIDTH_MAX);
-   ctx.strokeStyle=lineColor;ctx.lineWidth=gauge+(glow?.45:targeting?.24:0);
+   const ownColor=string.color||lineColor,material=string.material||stringMaterial(state.material,state.nextId);
+   const gauge=clamp(string.thickness??DEPTH_WIDTH_DEFAULT,DEPTH_WIDTH_MIN,DEPTH_WIDTH_MAX)*(material==='thread'?1.11:.88);
+   ctx.shadowColor=ownColor;
+   ctx.strokeStyle=selected?'#fff0a9':ownColor;ctx.lineWidth=gauge+(glow?.45:targeting?.24:0);
    if(selected){ctx.setLineDash([6,4]);ctx.globalAlpha=.68;}
    // Reuse the same vibrating path for the strand core and its surface sheen.
    // Fixed endpoints, selection dashes and stored depth gauge remain unchanged.
@@ -1502,12 +1558,12 @@ function posePoints(points,w,h,vw,vh){
     ctx.save();ctx.shadowBlur=0;ctx.strokeStyle='#fff9e8';
     ctx.globalAlpha=glow?.60:preview?.42:.37;
     ctx.lineWidth=Math.max(.46,Math.min(1.05,gauge*.24));
-    ctx.setLineDash([1.5,2.1,4.2,2.8]);ctx.stroke();ctx.restore();
+    if(material==='thread')ctx.setLineDash([1.1,1.8,2.9,1.8]);ctx.stroke();ctx.restore();
    }
    ctx.restore();
    if(selected){
     const p=mix(a,b,gesture.marks.get(string.id)??.50);
-    ctx.beginPath();ctx.arc(p.x,p.y,8.5,0,Math.PI*2);ctx.strokeStyle=lineColor;ctx.lineWidth=1.6;ctx.stroke();
+    ctx.beginPath();ctx.arc(p.x,p.y,8.5,0,Math.PI*2);ctx.strokeStyle='#fff0a9';ctx.lineWidth=1.8;ctx.stroke();
    }
   }
   if(gesture.point&&!state.draw){
@@ -1529,4 +1585,4 @@ function posePoints(points,w,h,vw,vh){
  window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(frame);ac?.close().catch(()=>{});},{once:true});
 })();
 </script>
-<script defer src="./offline-button-v18.js"></script></body></html>
+<script defer src="./offline-button-v20.js"></script></body></html>
