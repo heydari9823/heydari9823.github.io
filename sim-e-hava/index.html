@@ -68,6 +68,26 @@
 .low-motion-choice input{width:20px;height:20px;accent-color:#ffe8b2}
 .low-motion-choice:focus-within{outline:2px solid #ffe8b2;outline-offset:3px;border-radius:4px}
 .low-motion-note{margin:0 0 8px;font-size:11px;color:var(--muted)}
+
+.kiosk-overlay{position:absolute;inset:0;z-index:15;display:grid;align-content:center;justify-items:center;gap:6px;padding:12px;background:radial-gradient(ellipse at 32% 22%,#24574b,#142720 57%,#101817);color:#fff5da;text-align:center;overflow:auto;touch-action:pan-y}
+.kiosk-overlay[hidden],.kiosk-active[hidden]{display:none}
+.kiosk-overlay h2{margin:0;font-size:clamp(23px,6.5vw,54px);line-height:1.15}
+.kiosk-overlay p{margin:0 6px;font-size:clamp(10px,2.7vw,15px);max-width:48ch;color:#deebe1}
+.kiosk-demo{width:min(310px,62%);height:clamp(34px,10vh,96px);overflow:visible}
+.kiosk-demo path{stroke:#ffe5a7;fill:none;stroke-width:1.7;transform-origin:center}
+.kiosk-demo path:nth-child(odd){animation:kiosk-strum 2400ms ease-in-out infinite}
+.kiosk-demo path:nth-child(even){animation:kiosk-strum 2400ms 860ms ease-in-out infinite}
+.kiosk-demo circle{fill:#fff8db}
+@keyframes kiosk-strum{0%,55%,100%{transform:scaleY(1);opacity:.62} 15%{transform:scaleY(1.13);opacity:1}26%{transform:scaleY(.9)}34%{transform:scaleY(1.04)}}
+.kiosk-actions,.kiosk-active{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px}
+.kiosk-actions button,.kiosk-active button,.kiosk-mode{min-height:44px;padding:4px 11px;touch-action:manipulation;cursor:pointer;border:1px solid #90ab9e;border-radius:10px;background:#1a332a;color:#fff4d9;font:inherit;font-size:12px}
+.kiosk-actions .kiosk-start{font-size:15px;font-weight:bold;background:#ffe6ad;color:#192921;border-color:#ffe6ad}
+.kiosk-active{position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:8px;width:max-content;max-width:calc(100% - 155px)}
+.kiosk-active button{font-size:10px;background:#1a332af4}
+.kiosk-mode{display:block;margin:10px 0}
+.kiosk-actions button:focus-visible,.kiosk-active button:focus-visible,.kiosk-mode:focus-visible{outline:2px solid #ffffff;outline-offset:3px}
+@media (max-width:460px){.kiosk-active{max-width:calc(100% - 170px)}.kiosk-demo{height:40px}}
+@media (prefers-reduced-motion:reduce){.kiosk-demo path:nth-child(n){animation:none}}
 </style>
 </head>
 <body><main>
@@ -99,10 +119,18 @@
 </div>
 <div id="stageInstrumentButtons" class="instrument-bank stage-instruments" role="group" aria-label="سازِ سیم‌های بعدی"><button type="button" class="instrument-icon" data-inst="guitar" aria-label="گیتار" title="گیتار" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 21 7 11 17m7-13 2-2 2 2-2 2M8 11c-2-2-4-.7-5 1-2 3-.8 6 1.5 8s5.2 2.4 7.6.1c1.7-1.6 1.6-3.5-.3-5.3"/><circle cx="8.5" cy="15.5" r="1.5"/></svg><span>گیتار</span></button><button type="button" class="instrument-icon" data-inst="piano" aria-label="پیانو" title="پیانو" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6m4.5-6v6M7.5 5v8M12 5v8m4.5-8v8"/></svg><span>پیانو</span></button><button type="button" class="instrument-icon" data-inst="harp" aria-label="چنگ" title="چنگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M6 17c0-6 1-11 5-13 3-1.5 5-.5 7 1.7M7 17l11-11v11m-3-7v7m-3-4v4"/></svg><span>چنگ</span></button><button type="button" class="instrument-icon" data-inst="organ" aria-label="ارگ" title="ارگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M3 11h18M7 11v7m3-7v7m4-7v7m3-7v7M7 8h3m5 0h2m-11 10v2m13-2v2"/></svg><span>ارگ</span></button><button type="button" class="instrument-icon" data-inst="handpan" aria-label="هنگ‌درام" title="هنگ‌درام" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c1-5 4-8 9-8s8 3 9 8c0 3-4 5-9 5s-9-2-9-5Z"/><path d="M3 14c3 2 6 2 9 2s6 0 9-2"/><ellipse cx="12" cy="10" rx="2.6" ry="1.1"/><path d="M7 12.5h1.8m6.4 0H17"/></svg><span>هنگ‌درام</span></button></div>
 <div class="aim-ring" id="aimRing" hidden aria-hidden="true"></div>
+<section class="kiosk-overlay" id="kioskIdle" role="region" aria-labelledby="kioskTitle" hidden>
+<svg class="kiosk-demo" viewBox="0 0 220 65" aria-hidden="true"><path d="M7 16Q110 2 213 16"/><path d="M7 27Q110 42 213 27"/><path d="M7 38Q110 25 213 38"/><path d="M7 50Q110 64 213 50"/><circle cx="7" cy="27" r="2"/><circle cx="213" cy="27" r="2"/></svg>
+<h2 id="kioskTitle">با دستت ساز بزن</h2>
+<p>شست و اشارهٔ دو دست را بگیر و باز کن، یا با یک لمس سیم بکش.</p>
+<div class="kiosk-actions"><button type="button" class="kiosk-start" id="kioskCamera">شروع با دوربین</button><button type="button" id="kioskTouch">شروع با لمس</button><button type="button" id="kioskExit">خروج از نمایشگاه</button></div>
+<p>دوربین فقط با انتخاب خودت روشن می‌شود. عکس و فیلم ضبط نمی‌شود.</p>
+</section>
+<div id="kioskActive" class="kiosk-active" aria-label="کنترل نمایشگاه" hidden><button type="button" id="kioskReturn">بازگشت به شروع</button><button type="button" id="kioskLeave">خروج از نمایشگاه</button></div>
 <button type="button" class="stage-full" id="full" aria-pressed="false" aria-label="تمام‌صفحه">تمام‌صفحه ⛶</button>
 </div><p class="below" id="hint"><b>با لمس:</b> یک انگشت را بکش یا دو انگشت را باز کن. <b>با دوربین:</b> شست و اشارهٔ هر دو دست را به هم بچسبان و دست‌ها را باز کن.</p></section>
 <aside class="panel"><button type="button" class="primary" id="camera">روشن‌کردن دوربین</button>
-<p id="cameraMsg" role="status">دوربین خاموش است؛ ماوس آماده است.</p>
+<button type="button" class="kiosk-mode" id="kioskMode" aria-pressed="false">حالت نمایشگاهی</button><p id="cameraMsg" role="status">دوربین خاموش است؛ ماوس آماده است.</p>
 <ol><li><strong>با لمس صفحه:</strong> یک انگشت را روی صفحه بکش و رها کن، یا دو انگشت را روی صفحه بگذار، باز کن و یکی را بردار. روی سیم بزن تا صدا بدهد.</li><li><strong>با دوربین:</strong> شست و اشارهٔ هر دو دست را ببند، دست‌ها را باز کن و برای ثابت شدن سیم، انگشت‌ها را رها کن.</li><li><strong>بنواز:</strong> نوک اشاره را از روی سیم‌ها رد کن.</li><li><strong>انتخاب:</strong> اشاره را کمی به دوربین نزدیک و بعد دور کن؛ یا روی سیم لحظه‌ای ثابت بمان. سیم حلقه‌دار و بی‌صدا می‌شود. برای برگرداندن صدا، اشاره را دور کن، برگرد و کمی بیشتر روی همان سیم مکث کن.</li><li><strong>حذف:</strong> بعد از انتخاب، روی «حذف انتخاب‌شده‌ها» بزن، اشاره را روی دکمه نگه دار، یا کلید Delete را بزن.</li></ol>
 <div class="instrument-choice"><div class="instrument-title">سازِ سیم‌های بعدی</div><div id="instrumentButtons" class="instrument-bank" role="group" aria-label="سازِ سیم‌های بعدی"><button type="button" class="instrument-icon" data-inst="guitar" aria-label="گیتار" title="گیتار" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 21 7 11 17m7-13 2-2 2 2-2 2M8 11c-2-2-4-.7-5 1-2 3-.8 6 1.5 8s5.2 2.4 7.6.1c1.7-1.6 1.6-3.5-.3-5.3"/><circle cx="8.5" cy="15.5" r="1.5"/></svg><span>گیتار</span></button><button type="button" class="instrument-icon" data-inst="piano" aria-label="پیانو" title="پیانو" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6m4.5-6v6M7.5 5v8M12 5v8m4.5-8v8"/></svg><span>پیانو</span></button><button type="button" class="instrument-icon" data-inst="harp" aria-label="چنگ" title="چنگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M6 17c0-6 1-11 5-13 3-1.5 5-.5 7 1.7M7 17l11-11v11m-3-7v7m-3-4v4"/></svg><span>چنگ</span></button><button type="button" class="instrument-icon" data-inst="organ" aria-label="ارگ" title="ارگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M3 11h18M7 11v7m3-7v7m4-7v7m3-7v7M7 8h3m5 0h2m-11 10v2m13-2v2"/></svg><span>ارگ</span></button><button type="button" class="instrument-icon" data-inst="handpan" aria-label="هنگ‌درام" title="هنگ‌درام" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c1-5 4-8 9-8s8 3 9 8c0 3-4 5-9 5s-9-2-9-5Z"/><path d="M3 14c3 2 6 2 9 2s6 0 9-2"/><ellipse cx="12" cy="10" rx="2.6" ry="1.1"/><path d="M7 12.5h1.8m6.4 0H17"/></svg><span>هنگ‌درام</span></button></div></div><div class="volume-row"><label for="volume">بلندی صدا</label><input id="volume" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue" for="volume">۸۰٪</output></div><div class="instrument-row"><label for="profile">کیفیت دوربین</label><select id="profile"><option value="lite">سبک</option><option value="hd">استاندارد</option></select></div><div class="instrument-row"><label for="players">حالت رسم</label><select id="players"><option value="solo">یک نفر</option><option value="coop">دو نفر، یک سیم</option></select></div><div class="instrument-row"><label for="palette">رنگ سیم‌ها</label><select id="palette"><option value="neutral">فلزی روشن</option><option value="mint">سبز روشن</option><option value="gold">کهربایی</option><option value="ice">آبی روشن</option></select></div><div class="buttons"><button type="button" id="look" aria-pressed="false">دوربین: طبیعی</button></div>
 <label class="low-motion-choice"><input type="checkbox" id="lowMotion" aria-describedby="lowMotionNote"> کنترل کم‌حرکت</label><p class="low-motion-note" id="lowMotionNote">با دوربین، اشاره را روی سیم یا ساز نگه دار تا نوار کامل شود. برای عمل بعد، اول از هدف بیرون برو.</p><div class="buttons"><button type="button" id="poseToggle" aria-pressed="false">حالت بدن: خاموش</button></div><p id="poseStatus" role="status" hidden></p><details class="camera-details"><summary>جزئیات دوربین</summary><span id="resolution" title="وضوح ورودی واقعی دوربین" dir="ltr" hidden></span><span id="fps" title="نرخ تقریبی تحلیل دست، نه نرخ ضبط" dir="ltr" hidden></span></details>
@@ -771,6 +799,7 @@ function handpanSample(rate,hz,force,position){
  const coarse=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedia('(max-width:840px)').matches;
  let profile=coarse?'lite':'hd',touchQuietUntil=0,lastPaint=-Infinity;
  let coopOn=false,coopState={};
+ let kioskStage='off',kioskEpoch=0;
  by('profile').value=profile;
  const gesture={point:null,latch:null,selected:new Set(),marks:new Map()};
  let lowMotion=false;
@@ -890,7 +919,7 @@ function handpanSample(rate,hz,force,position){
  }
  delButton.onclick=()=>executeDelete();
  document.addEventListener('keydown',e=>{
-  if(e.key!=='Delete'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+  if(kioskStage==='idle'||e.key!=='Delete'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
   if(executeDelete())e.preventDefault();
  });
  by('palette').onchange=e=>{lineColor=palettes[e.target.value]??palettes.neutral;};
@@ -1238,32 +1267,64 @@ function posePoints(points,w,h,vw,vh){
   }
   message(profile==='lite'?'دوربین سبک: پردازش کمتر برای گوشی.':'دوربین استاندارد: تصویر و پردازش دقیق‌تر.');
  };
+ const kioskIdle=by('kioskIdle'),kioskActive=by('kioskActive'),kioskMode=by('kioskMode');
+ function kioskSet(next,focus=true){
+  kioskEpoch++;
+  kioskStage=next;
+  // Leaving a take or entering the introductory card never keeps a camera running.
+  if(next!=='playing')stop();
+  kioskMode.setAttribute('aria-pressed',String(next!=='off'));
+  kioskIdle.hidden=next!=='idle';
+  kioskActive.hidden=next!=='playing';
+  for(const node of screen.children)if(node!==kioskIdle)node.inert=next==='idle';
+  if(focus){
+   if(next==='idle')by('kioskCamera').focus({preventScroll:true});
+   else if(next==='playing')canvas.focus({preventScroll:true});
+   else kioskMode.focus({preventScroll:true});
+  }
+ }
+ kioskMode.onclick=()=>kioskSet(kioskStage==='off'?'idle':'off');
+ for(const id of ['kioskExit','kioskLeave'])by(id).onclick=()=>kioskSet('off');
+ by('kioskReturn').onclick=()=>kioskSet('idle');
+ by('kioskTouch').onclick=()=>{
+  kioskSet('playing');soundOn().catch(()=>{});
+  message('حالت نمایشگاهی با لمس فعال است. دوربین خاموش است.');
+ };
+ by('kioskCamera').onclick=()=>{
+  kioskSet('playing');camera.onclick();
+ };
  camera.onclick=async()=>{
-  if(busy)return;
+  if(busy||kioskStage==='idle')return;
   if(stream&&!previewRetry){stop();message('دوربین خاموش شد.');return;}
   if(!navigator.mediaDevices?.getUserMedia){
    message('مرورگر در این صفحه دسترسی دوربین نمی‌دهد. صفحه را مستقیم در Safari یا Chrome باز کن.',true);return;
   }
   busy=true;camera.disabled=true;
-  const retry=previewRetry;
+  const ticket=kioskEpoch,retry=previewRetry;
   let stage=retry?'preview':'capture';
   try{
    const capture=retry?null:requestCamera(navigator.mediaDevices,CAMERA_PROFILES[profile],coarse);
    soundOn().catch(()=>{});
    if(!retry){
     message('در انتظار اجازهٔ دوربین…');
-    stream=await capture;
+    const acquired=await capture;
+    if(ticket!==kioskEpoch){acquired.getTracks().forEach(t=>t.stop());return;}
+    stream=acquired;
     for(const t of stream.getVideoTracks())t.addEventListener('ended',()=>{stop();message('ارتباط دوربین قطع شد.');},{once:true});
    }
    stage='preview';
    await beginPreview(video,stream,!retry);
+   if(ticket!==kioskEpoch)return;
    previewRetry=false;stage='model';
    message(poseOn?'در حال آماده‌کردن مدل تشخیص بدن…':'در حال آماده‌کردن مدل تشخیص دست…');
-   if(poseOn)await ensurePose();else await load();screen.classList.add('live');
+   if(poseOn)await ensurePose();else await load();
+   if(ticket!==kioskEpoch)return;
+   screen.classList.add('live');
    cameraSince=performance.now();lightAt=-Infinity;inferFrames=0;fpsFrom=cameraSince;currentFps=0;fpsLabel.hidden=true;
    const resolution=by('resolution');if(video.videoWidth&&video.videoHeight){resolution.textContent=video.videoWidth+'×'+video.videoHeight;resolution.hidden=false;}
    camera.textContent='خاموش‌کردن دوربین';if(!poseOn){handBadges.forEach(b=>b.hidden=false);updateHandBadges([]);}message('دوربین روشن است.');setHint();
   } catch(e){
+   if(ticket!==kioskEpoch)return;
    if(stage==='preview'&&e.name==='NotAllowedError'&&stream&&!retry){
     previewRetry=true;camera.textContent='نمایش تصویر دوربین';
     message('دسترسی دوربین برقرار است. برای شروع تصویر یک‌بار دیگر روی دکمه بزن.',true);
@@ -1417,4 +1478,4 @@ function posePoints(points,w,h,vw,vh){
  window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(frame);ac?.close().catch(()=>{});},{once:true});
 })();
 </script>
-<script defer src="./offline-button-v14.js"></script></body></html>
+<script defer src="./offline-button-v16.js"></script></body></html>
