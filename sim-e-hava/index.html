@@ -34,6 +34,10 @@
  .screen.live .stage-extras{display:block}.gesture-crib{display:none;position:absolute;z-index:3;inset-inline-end:max(9px,env(safe-area-inset-left));top:max(86px,env(safe-area-inset-top));padding:5px 8px;color:#f8edd8;background:#181b18d9;border:1px solid #92836d;border-radius:10px;font-size:10px;pointer-events:none}
  .screen:fullscreen .gesture-crib,.screen.expanded .gesture-crib{display:grid;gap:3px}.gesture-crib span{display:flex;align-items:center;gap:4px;line-height:1.25}.gesture-crib svg{width:24px;height:15px;fill:none;stroke:#f8edd8;stroke-width:1.35}
  @media(max-width:680px){.gesture-crib{font-size:9px;padding:4px 5px;top:75px}.gesture-crib svg{width:18px;height:12px}.stage-controls{gap:4px}.stage-controls button{font-size:11px}}
+ .instrument-choice{border-top:1px solid var(--border);padding-top:10px;margin-top:12px}.instrument-title{font-size:12px;color:var(--muted);margin-bottom:5px}
+ .instrument-bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:4px}.instrument-icon{display:flex;flex-flow:column nowrap;justify-content:center;align-items:center;gap:3px;min-height:45px;padding:4px 2px;background:#1a2a27;color:#e3e9e3;border:1px solid #536a62;border-radius:8px;font:inherit;line-height:1;font-size:9px;white-space:nowrap;touch-action:manipulation}.instrument-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.instrument-icon[aria-pressed=true]{background:#e2f5e8;color:#152722;border-color:#f0fff4;font-weight:700;box-shadow:0 0 0 1px #e2f5e8}
+ .stage-instruments{display:none;position:relative;grid-template-columns:repeat(5,44px);margin-top:5px}.screen:fullscreen .stage-instruments,.screen.expanded .stage-instruments{display:grid}.stage-instruments .instrument-icon{background:#122421ed}.stage-instruments .instrument-icon[aria-pressed=true]{background:#e2f5e8}
+ @media(max-width:680px){.instrument-icon{font-size:9px}.stage-instruments{grid-template-columns:repeat(5,44px)}.stage-instruments .instrument-icon{min-height:44px}.stage-instruments .instrument-icon svg{width:18px;height:18px}}
 </style>
 </head>
 <body><main>
@@ -51,7 +55,7 @@
 <div class="stage-extras">
 <div class="stage-controls">
 <button type="button" id="stageHelpButton" aria-label="راهنمای تصویری ژست‌ها" aria-controls="stageHelp" aria-expanded="false">؟</button>
-<button type="button" id="stageInstrumentButton" aria-controls="stagePicker" aria-expanded="false">ساز: گیتار</button>
+
 <label class="stage-volume" for="stageVolume"><span>صدا</span><input id="stageVolume" type="range" min="0" max="100" step="1" value="80"><output id="stageVolumeValue" for="stageVolume">۸۰٪</output></label>
 </div>
 <section class="stage-pane stage-help" id="stageHelp" aria-label="راهنمای تصویری ژست‌ها" hidden>
@@ -60,17 +64,14 @@
 <li><svg viewBox="0 0 48 27" aria-hidden="true"><path d="M4 20h40m-20-17v13"/><circle cx="24" cy="19" r="4"/><path d="m21 12 3 4 3-4"/></svg><span><b>انتخاب:</b> اشاره را لحظه‌ای روی سیم نگه دار.</span></li>
 <li><svg viewBox="0 0 48 27" aria-hidden="true"><rect x="7" y="7" width="17" height="13" rx="4"/><path d="M13 8v5m5-5v5m10 5 13-9m-6 0h6v6"/></svg><span><b>حذف:</b> سیم را انتخاب کن؛ روی دکمهٔ حذف بزن یا اشاره را روی آن نگه دار.</span></li>
 </ul></section>
-<section class="stage-pane stage-picker" id="stagePicker" aria-label="انتخاب ساز سیم‌های بعدی" hidden>
-<label for="stageInstrument">سازِ سیم‌های بعدی</label>
-<select id="stageInstrument" size="3"><option value="guitar">گیتار</option><option value="piano">پیانو</option><option value="harp">چنگ دیجیتال</option></select>
-<button type="button" id="stageInstrumentApply">اعمال ساز</button></section>
+<div id="stageInstrumentButtons" class="instrument-bank stage-instruments" role="group" aria-label="سازِ سیم‌های بعدی"><button type="button" class="instrument-icon" data-inst="guitar" aria-label="گیتار" title="گیتار" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 21 7 11 17m7-13 2-2 2 2-2 2M8 11c-2-2-4-.7-5 1-2 3-.8 6 1.5 8s5.2 2.4 7.6.1c1.7-1.6 1.6-3.5-.3-5.3"/><circle cx="8.5" cy="15.5" r="1.5"/></svg><span>گیتار</span></button><button type="button" class="instrument-icon" data-inst="piano" aria-label="پیانو" title="پیانو" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6m4.5-6v6M7.5 5v8M12 5v8m4.5-8v8"/></svg><span>پیانو</span></button><button type="button" class="instrument-icon" data-inst="harp" aria-label="چنگ" title="چنگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M6 17c0-6 1-11 5-13 3-1.5 5-.5 7 1.7M7 17l11-11v11m-3-7v7m-3-4v4"/></svg><span>چنگ</span></button><button type="button" class="instrument-icon" data-inst="organ" aria-label="ارگ" title="ارگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M3 11h18M7 11v7m3-7v7m4-7v7m3-7v7M7 8h3m5 0h2m-11 10v2m13-2v2"/></svg><span>ارگ</span></button><button type="button" class="instrument-icon" data-inst="handpan" aria-label="هنگ‌درام" title="هنگ‌درام" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c1-5 4-8 9-8s8 3 9 8c0 3-4 5-9 5s-9-2-9-5Z"/><path d="M3 14c3 2 6 2 9 2s6 0 9-2"/><ellipse cx="12" cy="10" rx="2.6" ry="1.1"/><path d="M7 12.5h1.8m6.4 0H17"/></svg><span>هنگ‌درام</span></button></div>
 </div>
 <button type="button" class="stage-full" id="full" aria-pressed="false" aria-label="تمام‌صفحه">تمام‌صفحه ⛶</button>
 </div><p class="below" id="hint"><b>با لمس:</b> یک انگشت را بکش یا دو انگشت را باز کن. <b>با دوربین:</b> شست و اشارهٔ هر دو دست را به هم بچسبان و دست‌ها را باز کن.</p></section>
 <aside class="panel"><button type="button" class="primary" id="camera">روشن‌کردن دوربین</button>
 <p id="cameraMsg" role="status">دوربین خاموش است؛ ماوس آماده است.</p>
 <ol><li><strong>با لمس صفحه:</strong> یک انگشت را روی صفحه بکش و رها کن، یا دو انگشت را روی صفحه بگذار، باز کن و یکی را بردار. روی سیم بزن تا صدا بدهد.</li><li><strong>با دوربین:</strong> شست و اشارهٔ هر دو دست را ببند، دست‌ها را باز کن و برای ثابت شدن سیم، انگشت‌ها را رها کن.</li><li><strong>بنواز:</strong> نوک اشاره را از روی سیم‌ها رد کن.</li><li><strong>انتخاب:</strong> اشاره را کمی به دوربین نزدیک و بعد دور کن؛ یا روی سیم لحظه‌ای ثابت بمان. سیم حلقه‌دار و بی‌صدا می‌شود. برای برگرداندن صدا، اشاره را دور کن، برگرد و کمی بیشتر روی همان سیم مکث کن.</li><li><strong>حذف:</strong> بعد از انتخاب، روی «حذف انتخاب‌شده‌ها» بزن، اشاره را روی دکمه نگه دار، یا کلید Delete را بزن.</li></ol>
-<div class="instrument-row"><label for="instrument">سازِ سیم‌های بعدی</label><select id="instrument"><option value="guitar">گیتار</option><option value="piano">پیانو</option><option value="harp">چنگ دیجیتال</option></select></div><div class="volume-row"><label for="volume">بلندی صدا</label><input id="volume" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue" for="volume">۸۰٪</output></div><div class="instrument-row"><label for="profile">کیفیت دوربین</label><select id="profile"><option value="lite">سبک</option><option value="hd">استاندارد</option></select></div><div class="instrument-row"><label for="players">حالت رسم</label><select id="players"><option value="solo">یک نفر</option><option value="coop">دو نفر، یک سیم</option></select></div><div class="instrument-row"><label for="palette">رنگ سیم‌ها</label><select id="palette"><option value="neutral">فلزی روشن</option><option value="mint">سبز روشن</option><option value="gold">کهربایی</option><option value="ice">آبی روشن</option></select></div><div class="buttons"><button type="button" id="look" aria-pressed="false">دوربین: طبیعی</button></div>
+<div class="instrument-choice"><div class="instrument-title">سازِ سیم‌های بعدی</div><div id="instrumentButtons" class="instrument-bank" role="group" aria-label="سازِ سیم‌های بعدی"><button type="button" class="instrument-icon" data-inst="guitar" aria-label="گیتار" title="گیتار" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 21 7 11 17m7-13 2-2 2 2-2 2M8 11c-2-2-4-.7-5 1-2 3-.8 6 1.5 8s5.2 2.4 7.6.1c1.7-1.6 1.6-3.5-.3-5.3"/><circle cx="8.5" cy="15.5" r="1.5"/></svg><span>گیتار</span></button><button type="button" class="instrument-icon" data-inst="piano" aria-label="پیانو" title="پیانو" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6m4.5-6v6M7.5 5v8M12 5v8m4.5-8v8"/></svg><span>پیانو</span></button><button type="button" class="instrument-icon" data-inst="harp" aria-label="چنگ" title="چنگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M6 17c0-6 1-11 5-13 3-1.5 5-.5 7 1.7M7 17l11-11v11m-3-7v7m-3-4v4"/></svg><span>چنگ</span></button><button type="button" class="instrument-icon" data-inst="organ" aria-label="ارگ" title="ارگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M3 11h18M7 11v7m3-7v7m4-7v7m3-7v7M7 8h3m5 0h2m-11 10v2m13-2v2"/></svg><span>ارگ</span></button><button type="button" class="instrument-icon" data-inst="handpan" aria-label="هنگ‌درام" title="هنگ‌درام" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c1-5 4-8 9-8s8 3 9 8c0 3-4 5-9 5s-9-2-9-5Z"/><path d="M3 14c3 2 6 2 9 2s6 0 9-2"/><ellipse cx="12" cy="10" rx="2.6" ry="1.1"/><path d="M7 12.5h1.8m6.4 0H17"/></svg><span>هنگ‌درام</span></button></div></div><div class="volume-row"><label for="volume">بلندی صدا</label><input id="volume" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue" for="volume">۸۰٪</output></div><div class="instrument-row"><label for="profile">کیفیت دوربین</label><select id="profile"><option value="lite">سبک</option><option value="hd">استاندارد</option></select></div><div class="instrument-row"><label for="players">حالت رسم</label><select id="players"><option value="solo">یک نفر</option><option value="coop">دو نفر، یک سیم</option></select></div><div class="instrument-row"><label for="palette">رنگ سیم‌ها</label><select id="palette"><option value="neutral">فلزی روشن</option><option value="mint">سبز روشن</option><option value="gold">کهربایی</option><option value="ice">آبی روشن</option></select></div><div class="buttons"><button type="button" id="look" aria-pressed="false">دوربین: طبیعی</button></div>
 <details class="camera-details"><summary>جزئیات دوربین</summary><span id="resolution" title="وضوح ورودی واقعی دوربین" dir="ltr" hidden></span><span id="fps" title="نرخ تقریبی تحلیل دست، نه نرخ ضبط" dir="ltr" hidden></span></details>
 </aside></div>
 <footer>تصویر فقط در مرورگر پردازش می‌شود؛ برنامه فیلم را ارسال یا ذخیره نمی‌کند. برای دانلود مدل تشخیص دست، حالت دوربین به اینترنت نیاز دارد. حالت ماوس آفلاین کار می‌کند. فاصله از روی تصویر سنجیده می‌شود، نه بر حسب سانتی‌متر. <a href="./MediaPipe-NOTICE.txt">دربارهٔ مدل دست</a> · <a href="./Audio-NOTICE.txt">منبع صداها</a><div style="margin-top:10px"><button type="button" id="keepOffline" hidden>ذخیره برای آفلاین</button> <span id="offlineState" role="status"></span></div></footer>
@@ -124,13 +125,58 @@ function strumMotion(prior,nowPoint,time,wide,tall){
 const notes=Array.from({length:40},(_,i)=>40+i)
  .filter(m=>[0,2,4,6,7,9,11].includes(m%12))
  .map(m=>[440*2**((m-69)/12),['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][m%12]+(Math.floor(m/12)-1)]);
-const noteRanges={guitar:['E2','E5'],piano:['E2','G5'],harp:['A2','G5']};
+const noteRanges={guitar:['E2','E5'],piano:['E2','G5'],harp:['A2','G5'],organ:['E2','G5'],handpan:['D3','E5']};
 function lengthPitch(length,wide,instrument='guitar'){
  const [first,last]=noteRanges[instrument]||noteRanges.guitar;
  const lo=notes.findIndex(x=>x[1]===first),hi=notes.findIndex(x=>x[1]===last);
  const ratio=clamp((length/Math.max(1,wide)-.08)/.80,0,1);
  const idx=hi-Math.round((hi-lo)*ratio);
  return {hz:notes[idx][0],note:notes[idx][1],noteIndex:idx};
+}
+const DEPTH_WIDTH_DEFAULT=3.0;
+const DEPTH_WIDTH_MIN=1.35,DEPTH_WIDTH_MAX=6.4;
+function palmDepthSample(landmarks,points,videoShort,kind){
+ const palmBounds={left:.013,right:.987,top:.013,bottom:.987};
+ const core=[0,5,9,13,17],tips=kind==='coop'?[8]:[4,8];
+ if(!(videoShort>0)||core.some(i=>!landmarks[i]||!points[i]||!inside(landmarks[i],palmBounds))
+    ||tips.some(i=>!landmarks[i]||!inside(landmarks[i],palmBounds)))return null;
+ const palmWidth=distance(points[5],points[17]);
+ const palmLength=(distance(points[0],points[5])+distance(points[0],points[9])+distance(points[0],points[13])+distance(points[0],points[17]))/4;
+ const shape=palmWidth/Math.max(1,palmLength);
+ if(shape<.32||shape>2.12||palmWidth<8||palmLength<8)return null;
+ // Dividing by the shorter visible-video side makes this robust to object-fit,
+ // mirrored x and UI/viewport resizing; it is not distance in centimetres.
+ return clamp(Math.sqrt(palmWidth*palmLength)/videoShort,.035,.62);
+}
+function smoothPalmDepth(previous,sample,now){
+ if(!Number.isFinite(sample)||sample<=0)
+  return previous?{...previous,current:false}:{current:false,value:null,history:[],last:0,jump:null};
+ if(!previous||!Number.isFinite(previous.value)||now-previous.last>800)
+  return {current:true,value:sample,history:[sample],last:now,jump:null};
+ const previousSample=previous.history.at(-1)??previous.value;
+ const spike=sample>previousSample*1.41||sample<previousSample*.70;
+ if(spike){
+  const confirmed=previous.jump!==null&&Math.abs(Math.log(sample/previous.jump))<.145;
+  if(!confirmed)return {...previous,current:false,jump:sample};
+ }
+ const history=spike?[sample,previous.jump]:[...previous.history.slice(-4),sample];
+ const ordered=[...history].sort((a,b)=>a-b);
+ const i=Math.floor(ordered.length/2),median=(ordered[i]+ordered[Math.floor((ordered.length-1)/2)])/2;
+ const alpha=clamp(1-Math.exp(-Math.max(20,now-previous.last)/120),.18,.52);
+ return {current:true,value:previous.value+(median-previous.value)*alpha,history,last:now,jump:null};
+}
+function perspectiveWidth(depth){
+ if(!Number.isFinite(depth))return DEPTH_WIDTH_DEFAULT;
+ // Shared optical anchors preserve the near/far difference even on the first
+ // confident frame; they are not set to the first palm seen in each session.
+ const z=clamp(Math.log(Math.max(.035,depth)/.072)/Math.log(.38/.072),0,1);
+ return DEPTH_WIDTH_MIN+(DEPTH_WIDTH_MAX-DEPTH_WIDTH_MIN)*z;
+}
+function pairedWidth(before,hands){
+ const safe=Number.isFinite(before)?before:DEPTH_WIDTH_DEFAULT;
+ if(hands.length!==2||hands.some(h=>!h?.visualDepth?.current||!Number.isFinite(h.visualDepth.value)))return safe;
+ const goal=(perspectiveWidth(hands[0].visualDepth.value)+perspectiveWidth(hands[1].visualDepth.value))/2;
+ return Number.isFinite(before)?before+(goal-before)*.31:goal;
 }
 function updateCoop(s,hands,now,w,h,cfg) {
  const span=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -139,7 +185,7 @@ function updateCoop(s,hands,now,w,h,cfg) {
  const left={left:0,right:w,top:0,bottom:h};
  const at=x=>x.palm||x.pin;
  const valid=x=>!!at(x)&&Number.isFinite(at(x).x)&&Number.isFinite(at(x).y)&&x.fist===true&&at(x).x>=0&&at(x).x<=w&&at(x).y>=0&&at(x).y<=h;
- const flush=()=>{const p=s.preview;s.ids=null;s.preview=null;s.missing=null;s.openSince=null;s.prev=null;s.prevAt=null;return p;};
+ const flush=()=>{const p=s.preview;s.ids=null;s.preview=null;s.missing=null;s.openSince=null;s.prev=null;s.prevAt=null;s.depthWidth=null;return p;};
  if(s.cooldown){
   const retained=hands.filter(x=>s.cooldown.includes(x.id));
   if(!retained.length||retained.some(x=>!x.fist))s.cooldown=null;
@@ -159,7 +205,7 @@ function updateCoop(s,hands,now,w,h,cfg) {
   s.excluded=new Set(hands.filter(x=>!s.ids.includes(x.id)).map(x=>x.id));
   s.origin=pair.map(x=>at(x));
   s.prev=s.origin;s.prevAt=now;
-  s.preview=null;s.missing=null;s.openSince=null;
+  s.preview=null;s.missing=null;s.openSince=null;s.depthWidth=pairedWidth(null,pair);
   return null;
  }
  const current=s.ids.map(id=>hands.find(x=>x.id===id));
@@ -193,6 +239,7 @@ function updateCoop(s,hands,now,w,h,cfg) {
   return null;
  }
  s.openSince=null;
+ s.depthWidth=pairedWidth(s.depthWidth,current);
  const [a,b]=current.map(x=>at(x));
  if(![a,b].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)))return null;
  const [sa,sb]=s.origin;
@@ -201,7 +248,7 @@ function updateCoop(s,hands,now,w,h,cfg) {
  const outward=sa.x-a.x>=margin&&b.x-sb.x>=margin;
  if(outward&&b.x-a.x>=min&&span(a,b)>=span(sa,sb)+min*.6){
   const clip=p=>({x:Math.min(left.right,Math.max(left.left,p.x)),y:Math.min(left.bottom,Math.max(left.top,p.y))});
-  s.preview={a:clip(a),b:clip(b)};
+  s.preview={a:clip(a),b:clip(b),thickness:s.depthWidth};
  }
  s.prev=[a,b];s.prevAt=now;
  return null;
@@ -210,7 +257,8 @@ function updateCoop(s,hands,now,w,h,cfg) {
 function addString(state,s,wide,tall=wide){
  const id=state.nextId++,instrument=state.instrument||'guitar';
  const pitch=lengthPitch(distance(s.a,s.b),wide,instrument);
- const item={id,a:s.a,b:s.b,...pitch,instrument,flash:null,lastPluck:-Infinity};
+ const thickness=clamp(Number.isFinite(s.thickness)?s.thickness:DEPTH_WIDTH_DEFAULT,DEPTH_WIDTH_MIN,DEPTH_WIDTH_MAX);
+ const item={id,a:s.a,b:s.b,...pitch,instrument,thickness,flash:null,lastPluck:-Infinity};
  state.strings.push(item);
  return item;
 }
@@ -219,11 +267,14 @@ function seam(state,hands,wide,tall=wide){
  const both=hands.length===2&&hands.every(h=>h.pinch);
  const start=Math.min(105,wide*.22), min=Math.min(77,wide*.21);
  if(both){
-  if(!state.draw&&span<=start){state.draw=true;state.preview=null;}
-  if(state.draw&&span>=min)state.preview=ordered(hands[0].pin,hands[1].pin);
+  if(!state.draw&&span<=start){state.draw=true;state.preview=null;state.depthWidth=pairedWidth(null,hands);}
+  if(state.draw){
+   state.depthWidth=pairedWidth(state.depthWidth,hands);
+   if(span>=min)state.preview={...ordered(hands[0].pin,hands[1].pin),thickness:state.depthWidth};
+  }
  } else if(state.draw){
   if(state.preview){addString(state,state.preview,wide,tall);state.changed=true;}
-  state.draw=false;state.preview=null;
+  state.draw=false;state.preview=null;state.depthWidth=null;
  }
 }
 const CAMERA_PROFILES={
@@ -303,10 +354,10 @@ function cameraDrawing(state,hands,wide,tall,now,config,videoBounds){
    if(!visible.has(id)&&t?.edge&&now-t.seen<=config.lost&&now-t.edgeAt<=config.lost+65){changed=true;return t.edge;}
    return t?.point;
   });
-  if(changed&&projected.length===2&&projected.every(Boolean)&&distance(...projected)>=25)state.preview=ordered(...projected);
+  if(changed&&projected.length===2&&projected.every(Boolean)&&distance(...projected)>=25)state.preview={...ordered(...projected),thickness:state.depthWidth??DEPTH_WIDTH_DEFAULT};
   if(now-state.missingSince>=config.lost){
    if(state.preview){addString(state,state.preview,wide,tall);state.changed=true;}
-   state.draw=false;state.preview=null;state.unpinchSince=null;state.edgeTrail=null;state.drawIds=null;
+   state.draw=false;state.preview=null;state.depthWidth=null;state.unpinchSince=null;state.edgeTrail=null;state.drawIds=null;
   }
   return;
  }
@@ -400,6 +451,8 @@ const VISUAL={
  guitar:{life:720,frequency:10.8,damping:5.0,modes:4},
  piano:{life:620,frequency:13.0,damping:6.7,modes:5},
  harp:{life:770,frequency:9.6,damping:4.7,modes:5},
+ organ:{life:850,frequency:10.4,damping:4.7,modes:4},
+ handpan:{life:830,frequency:8.8,damping:4.0,modes:5},
 };
 function waveCoefficients(kind,elapsed,force,pos=.5,direction=1,length=180){
  const config=VISUAL[kind]||VISUAL.guitar;
@@ -625,6 +678,35 @@ function harpSample(rate,hz,force,position){
  }
  return data;
 }
+function organSample(rate,hz,force,position){
+ const frames=Math.floor(rate*1.88),data=new Float32Array(frames),tau=2*Math.PI;
+ const main=[[1,.395],[2,.187],[3,.107],[4,.048],[5,.025],[6,.018],[8,.010]].filter(([n])=>n*hz<rate*.43);
+ const snap=Math.min(8*hz,rate*.35);
+ for(let i=0;i<frames;i++){
+  const t=i/rate,phase=t*tau*hz;
+  const envelope=Math.min(1,t/.018)*(t<.42?.86+.14*Math.exp(-t*14):.87*Math.exp(-(t-.42)*3.25));
+  const spin=Math.sin(t*tau*4.15),chorus=.092*(Math.sin(phase*1.0021 +spin*.15)+Math.sin(phase*.9978-spin*.14));
+  let sum=chorus;
+  for(const [n,gain] of main)sum+=gain*Math.sin(phase*n+spin*.023*n)*((n>2)?.72+force*.44:1);
+  const percussion=.077*Math.sin(t*tau*snap)*Math.exp(-t*32)*force;
+  data[i]=(sum*envelope*.63+percussion*Math.min(1,t/.006))*(.64+.31*force)*Math.min(1,(frames-i)/Math.max(1,rate*.055));
+ }
+ return data;
+}
+function handpanSample(rate,hz,force,position){
+ const frames=Math.floor(rate*2.28),data=new Float32Array(frames),tau=2*Math.PI;
+ const modes=[[1,.56,2.1],[2.002,.214,3.8],[2.996,.149,6.35],[4.07,.061,10.6],[5.49,.024,17.4],[7.2,.009,30]].filter(([m])=>m*hz<rate*.43);
+ const positionShade=.72+.32*Math.abs(position-.5);
+ for(let i=0;i<frames;i++){
+  const t=i/rate,phase=t*tau*hz,rise=Math.min(1,t/.010);
+  let y=0;
+  for(const [multiple,gain,decay] of modes)y+=Math.sin(phase*multiple)*gain*Math.exp(-t*decay)*(multiple>1?positionShade+force*.20:1);
+  const beat=.092*Math.sin(phase*1.0029)*Math.exp(-t*2.85);
+  const softTap=.052*Math.sin(phase*3.2)*Math.exp(-t*31)*force;
+  data[i]=(y+beat+softTap)*rise*(.47+force*.22)*Math.min(1,(frames-i)/Math.max(1,rate*.075));
+ }
+ return data;
+}
 </script>
 <script>
 (()=>{
@@ -766,13 +848,12 @@ function harpSample(rate,hz,force,position){
   else hint.innerHTML='<b>برای شروع:</b> شست و اشارهٔ هر دو دست را ببند و نزدیک هم بگیر.';
   stageStatus.textContent=touches.points.size?'لمس صفحه: بکش و رها کن':state.draw?'دست‌ها را باز کن، سپس رها کن':gesture.selected.size?format(gesture.selected.size)+' سیم انتخاب است؛ دکمهٔ حذف یا مکث روی سیم برای فعال‌کردن':stream?'رد شدن: صدا · مکث: انتخاب':'لمس: بکش و رها کن · دوربین: دست‌ها را باز کن';
  }
- const instrumentNames={piano:'پیانو',harp:'چنگ دیجیتال',guitar:'گیتار'};
+ const instrumentNames={piano:'پیانو',harp:'چنگ',guitar:'گیتار',organ:'ارگ',handpan:'هنگ‌درام'};
+ const instrumentButtons=[...document.querySelectorAll('button[data-inst]')];
  function setStagePane(which){
-  const help=which==='help',picker=which==='instrument';
-  by('stageHelp').hidden=!help;by('stagePicker').hidden=!picker;
+  const help=which==='help';
+  by('stageHelp').hidden=!help;
   by('stageHelpButton').setAttribute('aria-expanded',String(help));
-  by('stageInstrumentButton').setAttribute('aria-expanded',String(picker));
-  if(picker)by('stageInstrument').value=instrument;
  }
  function setVolume(value){
   volume=clamp(Number(value)||0,0,100);
@@ -784,16 +865,13 @@ function harpSample(rate,hz,force,position){
  by('volume').oninput=e=>setVolume(e.target.value);
  by('stageVolume').oninput=e=>setVolume(e.target.value);
  function setInstrument(value){
-  instrument=['piano','harp'].includes(value)?value:'guitar';state.instrument=instrument;
-  by('instrument').value=instrument;by('stageInstrument').value=instrument;
-  by('stageInstrumentButton').textContent='ساز: '+instrumentNames[instrument];
+  instrument=Object.prototype.hasOwnProperty.call(instrumentNames,value)?value:'guitar';state.instrument=instrument;
+  for(const button of instrumentButtons)button.setAttribute('aria-pressed',String(button.dataset.inst===instrument));
   void soundOn().catch(()=>{});
-  message('سازِ سیم‌های بعدی: '+instrumentNames[instrument]+(instrument==='harp'?' (مدل‌سازی‌شده)':''));
+  message('سازِ سیم‌های بعدی: '+instrumentNames[instrument]+(['harp','organ','handpan'].includes(instrument)?' (مدل‌سازی‌شده)':''));
  }
- by('instrument').onchange=e=>setInstrument(e.target.value);
+ for(const button of instrumentButtons)button.onclick=()=>setInstrument(button.dataset.inst);
  by('stageHelpButton').onclick=()=>setStagePane(by('stageHelp').hidden?'help':null);
- by('stageInstrumentButton').onclick=()=>setStagePane(by('stagePicker').hidden?'instrument':null);
- by('stageInstrumentApply').onclick=()=>{setInstrument(by('stageInstrument').value);setStagePane(null);};
  by('look').onclick=()=>{
   cameraLook=cameraLook==='natural'?'studio':'natural';
   screen.classList.toggle('studio',cameraLook==='studio');
@@ -854,6 +932,18 @@ function harpSample(rate,hz,force,position){
    try{item.src.stop(t+.024);}catch{}
   }
  }
+ const modeledBank=new Map();
+ function modeledBuffer(kind,hz,force,pos){
+  const synth=({piano:pianoSample,harp:harpSample,organ:organSample,handpan:handpanSample})[kind]||stringSample;
+  const newVoice=kind==='organ'||kind==='handpan';
+  const bucket=force<.56?.44:.81,position=pos<.32?.19:pos>.68?.81:.50;
+  const key=newVoice?kind+':'+hz.toFixed(5)+':'+bucket+':'+position:null;
+  if(key&&modeledBank.has(key)){const hit=modeledBank.get(key);modeledBank.delete(key);modeledBank.set(key,hit);return hit;}
+  const data=synth(ac.sampleRate,hz,newVoice?bucket:force,newVoice?position:pos);
+  const b=ac.createBuffer(1,data.length,ac.sampleRate);b.copyToChannel(data,0);
+  if(key){modeledBank.set(key,b);if(modeledBank.size>(coarse?20:42))modeledBank.delete(modeledBank.keys().next().value);}
+  return b;
+ }
  function play(string,force=.65,pos=.4,test=false,impulse={}){
   if((!test&&!string)||isMuted(gesture,string))return;
   const [hz,note]=string?[string.hz,string.note]:notes[4];const now=performance.now(),kind=string?.instrument||instrument;
@@ -866,11 +956,10 @@ function harpSample(rate,hz,force,position){
   if(take){
    src.buffer=take.buffer;src.playbackRate.value=hz/take.hz;
   } else {
-   const data=(({piano:pianoSample,harp:harpSample})[kind]||stringSample)(ac.sampleRate,hz,force,pos),buffer=ac.createBuffer(1,data.length,ac.sampleRate);
-   buffer.copyToChannel(data,0);src.buffer=buffer;
+   src.buffer=modeledBuffer(kind,hz,force,pos);
   }
-  color.type='lowpass';color.frequency.value=(kind==='piano'?4200:3100)+force*3150+Math.abs(pos-.5)*2300+(Math.random()-.5)*530;
-  gain.gain.value=(take ? (.49+force*.46)*take.level : kind==='harp' ? .33+force*.37 : .20+force*.27)/(1+Math.sqrt(activeVoices)*.35);
+  color.type='lowpass';color.frequency.value=(({piano:4200,organ:4450,handpan:3050})[kind]||3100)+force*3150+Math.abs(pos-.5)*2300+(Math.random()-.5)*530;
+  gain.gain.value=(take ? (.49+force*.46)*take.level : ['harp','organ','handpan'].includes(kind) ? .34+force*.38 : .20+force*.27)/(1+Math.sqrt(activeVoices)*.35);
   src.connect(color);color.connect(gain);gain.connect(master);activeVoices++;
   const voice={src,gain};
   if(string){if(!sounding.has(string.id))sounding.set(string.id,new Set());sounding.get(string.id).add(voice);}
@@ -884,7 +973,7 @@ function harpSample(rate,hz,force,position){
  function capture(e){try{canvas.setPointerCapture?.(e.pointerId);}catch{}}
  function hushCameraForTouch(){
   touchQuietUntil=performance.now()+240;pointer=null;coopState={};
-  state.draw=false;state.preview=null;state.missingSince=null;state.unpinchSince=null;
+  state.draw=false;state.preview=null;state.depthWidth=null;state.missingSince=null;state.unpinchSince=null;
   gesture.point=null;resetDeleteDwell(del,true);
  }
  canvas.addEventListener('pointerdown',async e=>{const p=position(e);capture(e);
@@ -944,7 +1033,7 @@ function harpSample(rate,hz,force,position){
   if(busy){e.target.value=coopOn?'coop':'solo';return;}
   const wanted=e.target.value==='coop';
   if(wanted===coopOn)return;
-  coopState={};state.draw=false;state.preview=null;state.edgeTrail=null;state.drawIds=null;
+  coopState={};state.draw=false;state.preview=null;state.depthWidth=null;state.edgeTrail=null;state.drawIds=null;
   gesture.point=null;gesture.latch=null;resetDeleteDwell(del,true);
   for(const id of gesture.selected)stopVoices(id);
   gesture.selected.clear();gesture.marks.clear();tracks=[];coopOn=wanted;
@@ -955,7 +1044,7 @@ function harpSample(rate,hz,force,position){
  };
  function stop(){
   stream?.getTracks().forEach(t=>t.stop());stream=null;previewRetry=false;video.srcObject=null;tracks=[];lastVideo=-1;
-  drawing=null;state.draw=false;state.preview=null;coopState={};screen.classList.remove('live');
+  drawing=null;state.draw=false;state.preview=null;state.depthWidth=null;coopState={};screen.classList.remove('live');
   by('resolution').hidden=true;fpsLabel.hidden=true;handBadges.forEach(b=>b.hidden=true);camera.textContent='روشن‌کردن دوربین';setHint();
  }
  by('profile').onchange=e=>{
@@ -1019,6 +1108,7 @@ function harpSample(rate,hz,force,position){
   const pinch=!fist&&ratio<(old?.pinch?profileCfg.pinchHold:profileCfg.pinchStart);
   return {dots,index,pin,pinch,fist,extended:opened.includes(8),fingers:opened.length+Number(thumbOpen),
    wrist:dots[0], palm:mix(dots[0],dots[9],.64),palmSize:palm,
+   depthSample:palmDepthSample(l,dots,Math.min(vw,vh),coopOn?'coop':'solo'),
    almostExtended:distance(index,dots[5])>distance(dots[6],dots[5])*1.34&&distance(index,dots[0])>distance(dots[6],dots[0])*1.015,
    indexReliable:inside(l[8],{left:.012,right:.988,top:.012,bottom:.988}),
    pinReliable:inside(l[4],{left:-.02,right:1.02,top:-.02,bottom:1.02})&&inside(l[8],{left:-.02,right:1.02,top:-.02,bottom:1.02}),
@@ -1048,6 +1138,7 @@ function harpSample(rate,hz,force,position){
    v.id=prior?.id??nextTrack++;
    v.fingerStatus=stableFingerCount(prior?.fingerStatus,fingerCount(result.landmarks[i]),now);
    v.sampleAt=now;
+   v.visualDepth=smoothPalmDepth(prior?.visualDepth,v.depthSample,now);
    v.canStrum=!v.fist&&!v.pinch&&(v.extended||(prior?.extended&&v.almostExtended));
    v.stroke=strumMotion(prior,v,now,w,h);
    return v;
@@ -1110,7 +1201,8 @@ function harpSample(rate,hz,force,position){
      ctx.lineTo(p.x-(b.y-a.y)*off/l,p.y+(b.x-a.x)*off/l);
     }
    } else ctx.lineTo(b.x,b.y);
-   ctx.strokeStyle=lineColor;ctx.lineWidth=glow?2.95:preview||targeting?2.65:2.35;
+   const gauge=clamp(string.thickness??DEPTH_WIDTH_DEFAULT,DEPTH_WIDTH_MIN,DEPTH_WIDTH_MAX);
+   ctx.strokeStyle=lineColor;ctx.lineWidth=gauge+(glow?.45:targeting?.24:0);
    if(selected){ctx.setLineDash([6,4]);ctx.globalAlpha=.68;}
    ctx.save();ctx.shadowBlur=0;ctx.strokeStyle=STRING_SHADOW;ctx.lineWidth+=1.9;ctx.stroke();ctx.restore();ctx.stroke();
    ctx.restore();
@@ -1138,4 +1230,4 @@ function harpSample(rate,hz,force,position){
  window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(frame);ac?.close().catch(()=>{});},{once:true});
 })();
 </script>
-<script defer src="./offline-button-v11.js"></script></body></html>
+<script defer src="./offline-button-v13.js"></script></body></html>
