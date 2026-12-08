@@ -129,7 +129,7 @@
 </head>
 <body><main>
 <header><div class="eyebrow">ساز مجازی · بدون ضبط تصویر</div><h1 class="air-title" dir="ltr" lang="en">Air Strings<svg class="air-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M5 10c6 0 7 11 13 11 4 0 4-5 9-5M5 16c5 0 6 8 11 8 5 0 6-14 11-14M5 23c6 0 8-11 13-11 4 0 5 7 9 7"/></svg></h1><p>با لمس صفحه یا حرکت دست جلوی دوربین سیم بساز و ساز بزن.</p></header>
-<a class="mirror-entry" href="./mirror.html?release=22"><span>تجربهٔ کارتونی</span><strong>✦ آینهٔ جادویی</strong><small>شخصیتت را انتخاب کن و تکان بخور</small></a><div class="layout"><section><div class="screen" id="screen">
+<a class="mirror-entry" href="./mirror.html?release=23"><span>تجربهٔ کارتونی</span><strong>✦ آینهٔ جادویی</strong><small>شخصیتت را انتخاب کن و تکان بخور</small></a><div class="layout"><section><div class="screen" id="screen">
 <video id="video" autoplay playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback></video><div class="grid"></div><canvas id="canvas" tabindex="0" aria-label="صفحهٔ سیم. در حالت ماوس برای رسم یک نقطه را بگیر و به نقطهٔ دیگری بکش. برای نواختن با صفحه‌کلید، فاصله را بزن."></canvas>
 <div class="hud"><span class="badge" id="handsA" hidden>دست ۱: نامشخص</span><span class="badge" id="handsB" hidden>دست ۲: نامشخص</span><span class="badge" id="stringCount">۰ سیم</span><span class="badge note" id="previewNote" title="نت سیم در حال رسم" hidden></span><span class="badge note" id="note">—</span></div>
 <button type="button" class="stage-delete" id="deleteSelected" aria-keyshortcuts="Delete" hidden><span class="fill" aria-hidden="true"></span><strong id="deleteLabel">حذف انتخاب‌شده‌ها</strong><small>لمس، کلید Delete یا مکث اشاره</small></button>
@@ -575,23 +575,27 @@ function useAdjustedFrame(scene,step,tracked){
 }
 const STRING_WHITE='#f8edd8',STRING_SHADOW='#0a1612';
 const VISUAL={
- guitar:{life:720,frequency:10.8,damping:5.0,modes:4},
- piano:{life:620,frequency:13.0,damping:6.7,modes:5},
- harp:{life:770,frequency:9.6,damping:4.7,modes:5},
- organ:{life:850,frequency:10.4,damping:4.7,modes:4},
- handpan:{life:830,frequency:8.8,damping:4.0,modes:5},
+ guitar:{life:720,frequency:7.8,damping:5.6,modes:5},
+ piano:{life:620,frequency:9.4,damping:6.4,modes:5},
+ harp:{life:760,frequency:7.2,damping:5.0,modes:5},
+ organ:{life:780,frequency:8.1,damping:5.2,modes:5},
+ handpan:{life:740,frequency:6.9,damping:5.2,modes:5},
 };
-function waveCoefficients(kind,elapsed,force,pos=.5,direction=1,length=180){
+// A visible-time approximation of fixed-end string modes, not the audio waveform.
+function waveCoefficients(kind,elapsed,force,pos=.5,direction=1,length=180,material='metal'){
  const config=VISUAL[kind]||VISUAL.guitar;
- const t=Math.max(0,elapsed)/1000,p=clamp(pos,.075,.925);
- const maximum=clamp(7+force*19,6,Math.max(6,Math.min(24,length*.14)));
- const secondsBehind=Math.exp(-config.damping*t);
- const scale=direction*maximum*secondsBehind*2/(Math.PI*Math.PI*p*(1-p));
+ if(elapsed<=0||elapsed>=config.life)return [];
+ const t=elapsed/1000,p=clamp(pos,.032,.968),soft=material==='thread';
+ const maximum=clamp(3+force*13,3,Math.max(3,Math.min(15,length*.093)));
+ const attack=1-Math.exp(-t/(soft?.014:.009));
+ const release=clamp((config.life-elapsed)/140,0,1);
+ const envelope=attack*release*Math.exp(-(config.damping+(soft?.75:0))*t)*(.77+.23*Math.exp(-16*t));
+ const scale=Math.sign(direction||1)*maximum*envelope*2/(Math.PI*Math.PI*p*(1-p));
  const weights=[];
  for(let n=1;n<=config.modes;n++){
-  const stiff=kind==='piano'?1+.008*n*n:1+.002*n*n;
-  const oscillation=Math.cos(2*Math.PI*config.frequency*n*t*stiff);
-  weights.push(scale*Math.sin(n*Math.PI*p)*oscillation*Math.exp(-(n-1)*3.2*t)/(n*n));
+  const stiff=1+(soft?.0011:.0040)*n*n;
+  const phase=2*Math.PI*config.frequency*(soft?.91:1)*n*t*stiff;
+  weights.push(scale*Math.sin(n*Math.PI*p)*Math.cos(phase)*Math.exp(-(n-1)*(soft?5.0:3.9)*t)/(n*n));
  }
  return weights;
 }
@@ -603,6 +607,22 @@ function displacement(weights,t){
 }
 function waveOffset(kind,t,elapsed,force,pos=.5,direction=1,length=180){
  return displacement(waveCoefficients(kind,elapsed,force,pos,direction,length),t);
+}
+function appendVibration(string,impulse){
+ const life=(VISUAL[string.instrument]||VISUAL.guitar).life;
+ const prior=string.flash?.impulses??(string.flash?[string.flash]:[]);
+ string.flash={...impulse,impulses:[...prior.filter(p=>impulse.time-p.time<life),impulse].slice(-16)};
+}
+function combinedVibration(kind,flash,now,length,material){
+ const life=(VISUAL[kind]||VISUAL.guitar).life;
+ const weights=[0,0,0,0,0];
+ let active=false;
+ for(const hit of flash?.impulses??(flash?[flash]:[])){
+  const elapsed=now-hit.time;if(elapsed<0||elapsed>=life)continue;
+  active=true;const partial=waveCoefficients(kind,elapsed,hit.force,hit.pos,hit.direction,length,material);
+  for(let i=0;i<partial.length;i++)weights[i]+=partial[i];
+ }
+ return active?weights:null;
 }
 async function requestCamera(media,spec,preferFront){
  const video={width:{ideal:spec.sourceWidth},height:{ideal:spec.sourceHeight},frameRate:{ideal:spec.fps}};
@@ -1194,7 +1214,7 @@ function handpanSample(rate,hz,force,position){
   const [hz,note]=string?[string.hz,string.note]:notes[4];const now=performance.now(),kind=string?.instrument||instrument;
   const delay=clamp(impulse.delay??0,0,.020);
   if(string&&!test&&now-string.lastPluck<59)return;
-  if(string){string.lastPluck=now;string.flash={time:now+delay*1000,pos,force,direction:impulse.direction??1};}
+  if(string){string.lastPluck=now;appendVibration(string,{time:now+delay*1000,pos,force,direction:impulse.direction??1});}
   by('note').textContent=note;
   if(!ac||ac.state!=='running'||activeVoices>=20)return;
   const take=chooseSample(kind,hz,force),src=ac.createBufferSource(), gain=ac.createGain(), color=ac.createBiquadFilter();
@@ -1551,57 +1571,58 @@ function posePoints(points,w,h,vw,vh){
   const all=previewItem?[...state.strings,previewItem]:state.strings;
   for(const string of all){
    const {a,b,flash}=string,preview=string===previewItem,material=string.material||stringMaterial(state.material,state.nextId);
-   const ownColor=string.color||state.newColor&&preview&&state.newColor||MATERIAL_COLORS[material];
-   const kind=string.instrument||state.instrument,visual=VISUAL[kind]||VISUAL.guitar;
-   const elapsed=flash?now-flash.time:visual.life,phaseTime=elapsed*(material==='thread'?.78:1);
-   const glow=flash&&elapsed>=0&&!isMuted(gesture,string)?clamp(1-phaseTime/visual.life,0,1):0;
-   const selected=gesture.selected.has(string.id),targeting=string.id===gesture.point?.id;
-   const diameter=clamp(string.thickness??DEPTH_WIDTH_DEFAULT,DEPTH_WIDTH_MIN,DEPTH_WIDTH_MAX);
-   const width=material==='thread'?Math.max(4.35,diameter*1.25+1.00):Math.max(3,diameter*.75+.70);
+   const ownColor=string.color||(preview&&state.newColor)||MATERIAL_COLORS[material];
+   const kind=string.instrument||state.instrument,selected=gesture.selected.has(string.id);
    const length=distance(a,b)||1;
-   const dynamic=Boolean(glow||preview);
+   const weights=!isMuted(gesture,string)?combinedVibration(kind,flash,now,length,material):null;
+   const diameter=clamp(string.thickness??DEPTH_WIDTH_DEFAULT,DEPTH_WIDTH_MIN,DEPTH_WIDTH_MAX);
+   const thread=material==='thread',width=thread?Math.max(2.2,diameter*.84+.46):Math.max(1.9,diameter*.68+.46);
    const getGeom=()=>{
     const old=strandCache.get(string);
-    if(!dynamic&&old&&old.ax===a.x&&old.ay===a.y&&old.bx===b.x&&old.by===b.y)return old;
-    const nx=-(b.y-a.y)/length,ny=(b.x-a.x)/length;
-    const core=new Path2D();core.moveTo(a.x,a.y);
-    const braid=material==='thread'?[new Path2D(),new Path2D()]:null;
-    if(braid)for(const path of braid)path.moveTo(a.x,a.y);
-    const weights=glow?waveCoefficients(kind,phaseTime,flash.force,flash.pos,flash.direction,length):null;
-    const steps=braid?Math.min(coarse?132:188,Math.max(12,Math.ceil(length/2.1))):glow?(coarse?23:34):1;
-    for(let i=1;i<=steps;i++){
-     const t=i/steps,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
-     const wave=weights?displacement(weights,t):0;
-     core.lineTo(x+nx*wave,y+ny*wave);
-     if(braid){
-      const taper=Math.min(1,t*length/8,(1-t)*length/8);
-      const twist=Math.sin(t*length*.77-.09*phaseTime*Boolean(glow))*width*.37*taper;
-      braid[0].lineTo(x+nx*(wave+twist),y+ny*(wave+twist));
-      braid[1].lineTo(x+nx*(wave-twist),y+ny*(wave-twist));
+    if(!weights&&!preview&&old&&old.ax===a.x&&old.ay===a.y&&old.bx===b.x&&old.by===b.y)return old;
+    const tx=(b.x-a.x)/length,ty=(b.y-a.y)/length,nx=-ty,ny=tx;
+    const core=new Path2D(),details=new Path2D(),sheen=new Path2D();
+    const center=t=>{
+     const span=Math.max(2.2,Math.min(17,length*.11));
+     const deflection=weights?span*Math.tanh(displacement(weights,t)/span):0;
+     return {x:a.x+(b.x-a.x)*t+nx*deflection,y:a.y+(b.y-a.y)*t+ny*deflection};
+    };
+    const steps=weights?(coarse?37:49):1;
+    core.moveTo(a.x,a.y);
+    for(let i=1;i<=steps;i++){const p=center(i/steps);core.lineTo(p.x,p.y);}
+    const pitch=thread?2.45:3.20;
+    const wraps=Math.min(coarse?110:145,Math.max(0,Math.floor(length/pitch)));
+    for(let i=1;i<wraps;i++){
+     const t=i/wraps,p=center(t),q=center(Math.min(1,t+.7/length));
+     const dx=q.x-p.x,dy=q.y-p.y,m=Math.hypot(dx,dy)||1;
+     const ux=dx/m,uy=dy/m,vx=-uy,vy=ux;
+     const edge=width*(thread?.29:.42);
+     const slant=thread?.62:.42;
+     details.moveTo(p.x-vx*edge-ux*slant,p.y-vy*edge-uy*slant);
+     details.quadraticCurveTo(p.x-ux*.32,p.y-uy*.32,p.x+vx*edge+ux*slant,p.y+vy*edge+uy*slant);
+     if(!thread||i%2===0){
+      sheen.moveTo(p.x-ux*.44-vx*edge*.74,p.y-uy*.44-vy*edge*.74);
+      sheen.lineTo(p.x-vx*edge*.20,p.y-vy*edge*.20);
      }
     }
-    const p=mix(a,b,.5),glint=material==='metal'&&!glow?ctx.createLinearGradient(p.x-nx*width*.5,p.y-ny*width*.5,p.x+nx*width*.5,p.y+ny*width*.5):null;
-    if(glint){glint.addColorStop(0,'#2d4b68');glint.addColorStop(.18,ownColor);glint.addColorStop(.31,'#f3fcff');glint.addColorStop(.57,'#f3fcff');glint.addColorStop(.76,ownColor);glint.addColorStop(1,'#314563');}
-    const entry={ax:a.x,ay:a.y,bx:b.x,by:b.y,core,braid,glint};
-    if(!dynamic)strandCache.set(string,entry);
+    const p=mix(a,b,.5),glint=!weights?ctx.createLinearGradient(p.x-nx*width*.50,p.y-ny*width*.50,p.x+nx*width*.50,p.y+ny*width*.50):null;
+    if(glint){
+     glint.addColorStop(0,thread?'#713d3d':'#2e465d');
+     glint.addColorStop(.28,ownColor);glint.addColorStop(.44,thread?'#ffe5c7':'#eff8fb');
+     glint.addColorStop(.65,ownColor);glint.addColorStop(1,thread?'#794741':'#364857');
+    }
+    const entry={ax:a.x,ay:a.y,bx:b.x,by:b.y,core,details,sheen,glint};
+    if(!weights&&!preview)strandCache.set(string,entry);
     return entry;
    };
    const geom=getGeom();
    ctx.save();ctx.lineCap='butt';ctx.lineJoin='round';
    const stroke=(path,color,weight)=>{ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke(path);};
-   if(glow){ctx.shadowBlur=10;ctx.shadowColor=ownColor;}
-   if(selected){ctx.setLineDash([6,4]);stroke(geom.core,'#fff0a9',width+2.6);ctx.setLineDash([]);}
-   stroke(geom.core,material==='thread'?'#42272b':'#1b2b3c',width+1.65);
-   if(material==='thread'){
-    stroke(geom.core,ownColor,width);
-    stroke(geom.braid[1],'#763d50',Math.max(1.05,width*.30));
-    stroke(geom.braid[0],ownColor,Math.max(1.05,width*.29));
-    ctx.globalAlpha=.68;
-    stroke(geom.braid[0],'#ffe4bd',Math.max(.9,width*.19));
-   }else{
-    stroke(geom.core,geom.glint||ownColor,width);
-    if(!geom.glint)stroke(geom.core,'#f3fcff',Math.max(.82,width*.27));
-   }
+   if(selected){ctx.setLineDash([6,4]);stroke(geom.core,'#fff0a9',width+2.35);ctx.setLineDash([]);}
+   stroke(geom.core,thread?'#512f32':'#274054',width+.85);
+   stroke(geom.core,geom.glint||ownColor,width);
+   ctx.globalAlpha=thread?.38:.47;stroke(geom.details,thread?'#8f5446':'#334c62',Math.max(.38,width*.18));
+   ctx.globalAlpha=thread?.55:.72;stroke(geom.sheen,thread?'#ffe3bd':'#f1fbff',Math.max(.35,width*.17));
    ctx.restore();
    if(selected){
     const p=mix(a,b,gesture.marks.get(string.id)??.50);
@@ -1627,4 +1648,4 @@ function posePoints(points,w,h,vw,vh){
  window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(frame);ac?.close().catch(()=>{});},{once:true});
 })();
 </script>
-<script defer src="./offline-button-v22.js"></script></body></html>
+<script defer src="./offline-button-v23.js"></script></body></html>
