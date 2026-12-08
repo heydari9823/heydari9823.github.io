@@ -20,6 +20,15 @@
 @media(max-width:680px){.frame-alert{top:43px;inset-inline-start:7px}.hud{justify-content:flex-start}.hud #fps{font:9.5px/1.65 monospace}.hud #note{margin-inline-start:auto}}
 
 .camera-details{margin-top:8px;font-size:12px;color:var(--muted)}.camera-details summary{cursor:pointer}.camera-details span:not([hidden]){display:inline-block;margin:4px 0 0 8px;padding:3px 8px;border:1px solid var(--border);border-radius:8px;font:11px/1.5 monospace}.hud [hidden]{display:none}
+ .stage-extras{display:none;position:absolute;z-index:3;inset-inline-end:max(10px,env(safe-area-inset-left));bottom:max(66px,calc(env(safe-area-inset-bottom) + 56px));max-width:calc(100% - 20px)}
+ .screen:fullscreen .stage-extras,.screen.expanded .stage-extras{display:block}
+ .stage-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+ .stage-controls button,.stage-picker button{min-height:44px;background:#142522ee;border-color:#789289;padding:4px 8px}
+ .stage-controls button[aria-expanded=true]{outline:1px solid #d5efe6}
+ .stage-volume{display:flex;gap:5px;align-items:center;min-height:44px;padding:2px 6px;border:1px solid #789289;border-radius:9px;background:#142522ee;font-size:11px}
+ .stage-volume input{width:63px;height:40px;margin:0;accent-color:#e4faee}.stage-volume output{min-width:28px;display:inline-block}
+ .stage-pane{box-sizing:border-box;position:absolute;inset-inline-end:0;bottom:calc(100% + 6px);width:min(270px,calc(100vw - 24px));max-height:min(310px,46vh);overflow:auto;background:#172522f7;border:1px solid #8da49e;border-radius:13px;padding:10px;font-size:12px}
+ .stage-pane[hidden]{display:none}.stage-pane h2{margin:0 0 7px;font-size:14px}.stage-help ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}.stage-help li{display:flex;align-items:center;gap:8px}.stage-help svg{width:48px;height:27px;flex:0 0 48px;stroke:#e4faee;fill:none;stroke-width:1.55}.stage-picker label{display:block}.stage-picker select{width:100%;min-height:44px;margin:6px 0;font:inherit;color:#f6fff8;background:#253731;border:1px solid #789289;border-radius:8px}
 </style>
 </head>
 <body><main>
@@ -28,12 +37,29 @@
 <video id="video" autoplay playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback></video><div class="grid"></div><canvas id="canvas" tabindex="0" aria-label="صفحهٔ سیم. در حالت ماوس برای رسم یک نقطه را بگیر و به نقطهٔ دیگری بکش. برای نواختن با صفحه‌کلید، فاصله را بزن."></canvas>
 <div class="hud"><span class="badge" id="handsA" hidden>دست ۱: نامشخص</span><span class="badge" id="handsB" hidden>دست ۲: نامشخص</span><span class="badge" id="stringCount">۰ سیم</span><span class="badge note" id="note">—</span></div>
 <div class="stage-status" id="stageStatus" role="status">برای شروع، دوربین را روشن کن.</div>
+<div class="stage-extras">
+<div class="stage-controls">
+<button type="button" id="stageHelpButton" aria-label="راهنمای تصویری ژست‌ها" aria-controls="stageHelp" aria-expanded="false">؟</button>
+<button type="button" id="stageInstrumentButton" aria-controls="stagePicker" aria-expanded="false">ساز: گیتار</button>
+<label class="stage-volume" for="stageVolume"><span>صدا</span><input id="stageVolume" type="range" min="0" max="100" step="1" value="80"><output id="stageVolumeValue" for="stageVolume">۸۰٪</output></label>
+</div>
+<section class="stage-pane stage-help" id="stageHelp" aria-label="راهنمای تصویری ژست‌ها" hidden>
+<h2>سه حرکت</h2><ul>
+<li><svg viewBox="0 0 48 27" aria-hidden="true"><circle cx="14" cy="13" r="3"/><circle cx="34" cy="13" r="3"/><path d="M17 13h14M11 7l-6 6 6 6m26-12 6 6-6 6"/></svg><span><b>رسم:</b> دو شست و اشاره را بگیر و از هم باز کن.</span></li>
+<li><svg viewBox="0 0 48 27" aria-hidden="true"><path d="M4 20h40m-20-17v13"/><circle cx="24" cy="19" r="4"/><path d="m21 12 3 4 3-4"/></svg><span><b>انتخاب:</b> اشاره را لحظه‌ای روی سیم نگه دار.</span></li>
+<li><svg viewBox="0 0 48 27" aria-hidden="true"><rect x="7" y="7" width="17" height="13" rx="4"/><path d="M13 8v5m5-5v5m10 5 13-9m-6 0h6v6"/></svg><span><b>حذف:</b> سیم را انتخاب کن، دست را جمع کن و عقب بکش.</span></li>
+</ul></section>
+<section class="stage-pane stage-picker" id="stagePicker" aria-label="انتخاب ساز سیم‌های بعدی" hidden>
+<label for="stageInstrument">سازِ سیم‌های بعدی</label>
+<select id="stageInstrument" size="3"><option value="guitar">گیتار</option><option value="piano">پیانو</option><option value="harp">چنگ دیجیتال</option></select>
+<button type="button" id="stageInstrumentApply">اعمال ساز</button></section>
+</div>
 <button type="button" class="stage-full" id="full" aria-pressed="false" aria-label="تمام‌صفحه">تمام‌صفحه ⛶</button>
 </div><p class="below" id="hint"><b>با لمس:</b> یک انگشت را بکش یا دو انگشت را باز کن. <b>با دوربین:</b> شست و اشارهٔ هر دو دست را به هم بچسبان و دست‌ها را باز کن.</p></section>
 <aside class="panel"><button type="button" class="primary" id="camera">روشن‌کردن دوربین</button>
 <p id="cameraMsg" role="status">دوربین خاموش است؛ ماوس آماده است.</p>
 <ol><li><strong>با لمس صفحه:</strong> یک انگشت را روی صفحه بکش و رها کن، یا دو انگشت را روی صفحه بگذار، باز کن و یکی را بردار. روی سیم بزن تا صدا بدهد.</li><li><strong>با دوربین:</strong> شست و اشارهٔ هر دو دست را ببند، دست‌ها را باز کن و برای ثابت شدن سیم، انگشت‌ها را رها کن.</li><li><strong>بنواز:</strong> نوک اشاره را از روی سیم‌ها رد کن.</li><li><strong>انتخاب:</strong> اشاره را کمی به دوربین نزدیک و بعد دور کن؛ یا روی سیم لحظه‌ای ثابت بمان. سیم حلقه‌دار و بی‌صدا می‌شود. برای برگرداندن صدا، اشاره را دور کن، برگرد و کمی بیشتر روی همان سیم مکث کن.</li><li><strong>حذف:</strong> مشت کن، لحظه‌ای ثابت نگه دار و همان مشت را آرام از دوربین عقب بکش. فقط سیم‌های طلایی پاک می‌شوند.</li></ol>
-<div class="instrument-row"><label for="instrument">سازِ سیم‌های بعدی</label><select id="instrument"><option value="guitar">گیتار</option><option value="piano">پیانو</option><option value="harp">چنگ دیجیتال</option></select></div><div class="volume-row"><label for="volume">بلندی صدا</label><input id="volume" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue" for="volume">۸۰٪</output></div><div class="instrument-row"><label for="profile">کیفیت دوربین</label><select id="profile"><option value="lite">سبک</option><option value="hd">استاندارد</option></select></div><div class="buttons"><button type="button" id="look" aria-pressed="false">دوربین: طبیعی</button></div>
+<div class="instrument-row"><label for="instrument">سازِ سیم‌های بعدی</label><select id="instrument"><option value="guitar">گیتار</option><option value="piano">پیانو</option><option value="harp">چنگ دیجیتال</option></select></div><div class="volume-row"><label for="volume">بلندی صدا</label><input id="volume" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue" for="volume">۸۰٪</output></div><div class="instrument-row"><label for="profile">کیفیت دوربین</label><select id="profile"><option value="lite">سبک</option><option value="hd">استاندارد</option></select></div><div class="instrument-row"><label for="players">حالت رسم</label><select id="players"><option value="solo">یک نفر</option><option value="coop">دو نفر، یک سیم</option></select></div><div class="buttons"><button type="button" id="look" aria-pressed="false">دوربین: طبیعی</button></div>
 <details class="camera-details"><summary>جزئیات دوربین</summary><span id="resolution" title="وضوح ورودی واقعی دوربین" dir="ltr" hidden></span><span id="fps" title="نرخ تقریبی تحلیل دست، نه نرخ ضبط" dir="ltr" hidden></span></details>
 </aside></div>
 <footer>تصویر فقط در مرورگر پردازش می‌شود؛ برنامه فیلم را ارسال یا ذخیره نمی‌کند. برای دانلود مدل تشخیص دست، حالت دوربین به اینترنت نیاز دارد. حالت ماوس آفلاین کار می‌کند. فاصله از روی تصویر سنجیده می‌شود، نه بر حسب سانتی‌متر. <a href="./MediaPipe-NOTICE.txt">دربارهٔ مدل دست</a> · <a href="./Audio-NOTICE.txt">منبع صداها</a><div style="margin-top:10px"><button type="button" id="keepOffline" hidden>ذخیره برای آفلاین</button> <span id="offlineState" role="status"></span></div></footer>
@@ -48,16 +74,120 @@ function geometry(p,s){
  const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y, l=Math.hypot(dx,dy)||1;
  return {side:(dx*(p.y-s.a.y)-dy*(p.x-s.a.x))/l, t:((p.x-s.a.x)*dx+(p.y-s.a.y)*dy)/(l*l)};
 }
-function pluckCross(previous,next,string){
- if(!previous||distance(previous,next)<2||distance(previous,next)>195)return null;
+function pluckCross(previous,next,string,elapsed=35){
+ if(!previous||!next)return null;
  const a=geometry(previous,string),b=geometry(next,string);
- if(a.side*b.side>0||a.side===b.side)return null;
- const crossing=a.t+(b.t-a.t)*a.side/(a.side-b.side);
- return crossing>=0&&crossing<=1?{t:crossing,force:clamp(Math.abs(a.side-b.side)/30,.23,1)}:null;
+ const normal=b.side-a.side;
+ if(Math.abs(normal)<2.65)return null;
+ // Half-open intersection: arriving exactly on a string counts once;
+ // departing from it does not count again. No proximity-only plucks.
+ if((a.side>=0&&b.side>0)||(a.side<=0&&b.side<0)||a.side===0)return null;
+ if(a.side*b.side>0)return null;
+ const u=-a.side/normal;
+ if(u<0||u>1)return null;
+ const t=a.t+(b.t-a.t)*u;
+ return t>=0&&t<=1?{t,u,force:clamp(.19+Math.abs(normal)*31/(Math.max(20,elapsed)*39),.23,1),direction:Math.sign(normal)}:null;
+}
+function orderedCrossings(previous,next,strings,eligible=()=>true,elapsed=35){
+ if(!previous||!next||distance(previous,next)<2.65)return [];
+ const hits=[];
+ for(const string of strings){
+  if(!eligible(string))continue;
+  const hit=pluckCross(previous,next,string,elapsed);
+  if(hit)hits.push({string,...hit});
+ }
+ return hits.sort((a,b)=>a.u-b.u||a.string.id-b.string.id);
+}
+function strumMotion(prior,nowPoint,time,wide,tall){
+ if(!prior||!prior.canStrum||!nowPoint.canStrum||!prior.indexReliable||!nowPoint.indexReliable)return null;
+ const elapsed=time-prior.sampleAt;
+ if(elapsed<1||elapsed>145)return null;
+ const travel=distance(prior.index,nowPoint.index),wrist=distance(prior.wrist,nowPoint.wrist);
+ const short=Math.min(wide,tall),palm=Math.max(prior.palmSize,nowPoint.palmSize,12);
+ if(travel<2.65||travel>Math.max(108,short*.73)||wrist>Math.max(54,short*.34))return null;
+ const tipLocal=distance({x:prior.index.x-prior.wrist.x,y:prior.index.y-prior.wrist.y},
+                         {x:nowPoint.index.x-nowPoint.wrist.x,y:nowPoint.index.y-nowPoint.wrist.y});
+ if(tipLocal>Math.max(44,palm*1.72)||Math.max(prior.palmSize,nowPoint.palmSize)>1.67*Math.max(1,Math.min(prior.palmSize,nowPoint.palmSize)))return null;
+ return {a:prior.index,b:nowPoint.index,elapsed};
 }
 const notes=Array.from({length:37},(_,i)=>40+i)
  .filter(m=>[0,2,4,6,7,9,11].includes(m%12))
  .map(m=>[440*2**((m-69)/12),['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][m%12]+(Math.floor(m/12)-1)]);
+function updateCoop(s,hands,now,w,h,cfg) {
+ const span=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const med=Math.min(w,h), near=Math.max(42,Math.min(w*.24,112));
+ const min=Math.max(28,Math.min(med*.13,72));
+ const left={left:0,right:w,top:0,bottom:h};
+ const at=x=>x.palm||x.pin;
+ const valid=x=>!!at(x)&&Number.isFinite(at(x).x)&&Number.isFinite(at(x).y)&&x.fist===true&&at(x).x>=0&&at(x).x<=w&&at(x).y>=0&&at(x).y<=h;
+ const flush=()=>{const p=s.preview;s.ids=null;s.preview=null;s.missing=null;s.openSince=null;s.prev=null;s.prevAt=null;return p;};
+ if(s.cooldown){
+  const retained=hands.filter(x=>s.cooldown.includes(x.id));
+  if(!retained.length||retained.some(x=>!x.fist))s.cooldown=null;
+  else return null;
+ }
+ if(!s.ids){
+  let pair,score=Infinity;
+  for(const a of hands)for(const b of hands){
+   if(a.id===b.id||!valid(a)||!valid(b))continue;
+   const p=at(a),q=at(b),d=span(p,q),cx=(p.x+q.x)/2;
+   if(p.x>=w*.52||q.x<=w*.48||p.x>=q.x||d>near||q.x-p.x<Math.max(9,w*.018)||Math.abs(q.y-p.y)>near*.7)continue;
+   const v=d+Math.abs(cx-w*.5)*.8;
+   if(v<score){score=v;pair=[a,b];}
+  }
+  if(!pair)return null;
+  s.ids=pair.map(x=>x.id);
+  s.excluded=new Set(hands.filter(x=>!s.ids.includes(x.id)).map(x=>x.id));
+  s.origin=pair.map(x=>at(x));
+  s.prev=s.origin;s.prevAt=now;
+  s.preview=null;s.missing=null;s.openSince=null;
+  return null;
+ }
+ const current=s.ids.map(id=>hands.find(x=>x.id===id));
+ // Main tracking may assign a fresh id immediately after a one-frame loss.
+ // Recover one endpoint only when the other original hand is still present,
+ // and a returned fist is close to the last endpoint on the correct side.
+ const lost=current.findIndex(x=>!x);
+ if(lost>=0&&s.missing!=null&&current[1-lost]&&s.prev&&now-s.prevAt<=Math.max(230,(cfg.step||35)*4)){
+  const other=at(current[1-lost]),last=s.prev[lost];
+  if(other&&last){
+   const radius=Math.max(26,Math.min(w*.16,72));
+   const replacement=hands.filter(x=>!s.ids.includes(x.id)&&!s.excluded.has(x.id)&&valid(x)&&
+      (lost===0?at(x).x<other.x-8:at(x).x>other.x+8))
+    .map(x=>[span(at(x),last),x]).filter(([d])=>d<radius).sort(([a],[b])=>a-b);
+   // Ambiguous nearby alternatives are rejected instead of switching people.
+   if(replacement.length&&(!replacement[1]||replacement[1][0]-replacement[0][0]>10)){
+    current[lost]=replacement[0][1];s.ids[lost]=current[lost].id;
+   }
+  }
+ }
+ if(current.some(x=>!x||!at(x))){
+  s.missing??=now;
+  if(now-s.missing>=Math.max(420,cfg.lost||0)){s.cooldown=s.ids.slice();return flush();}
+  return null;
+ }
+ s.missing=null;
+ for(const actor of hands)if(!s.ids.includes(actor.id))s.excluded.add(actor.id);
+ if(current.some(x=>!x.fist)){
+  s.openSince??=now;
+  if(now-s.openSince>=Math.max(75,cfg.settle||0)){s.cooldown=s.ids.slice();return flush();}
+  return null;
+ }
+ s.openSince=null;
+ const [a,b]=current.map(x=>at(x));
+ if(![a,b].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)))return null;
+ const [sa,sb]=s.origin;
+ // Require reciprocal outward movement. A translation of both hands is not a draw.
+ const margin=Math.max(6,Math.min(w*.017,17));
+ const outward=sa.x-a.x>=margin&&b.x-sb.x>=margin;
+ if(outward&&b.x-a.x>=min&&span(a,b)>=span(sa,sb)+min*.6){
+  const clip=p=>({x:Math.min(left.right,Math.max(left.left,p.x)),y:Math.min(left.bottom,Math.max(left.top,p.y))});
+  s.preview={a:clip(a),b:clip(b)};
+ }
+ s.prev=[a,b];s.prevAt=now;
+ return null;
+}
+
 function addString(state,s,wide,tall=wide){
  const ratio=clamp((distance(s.a,s.b)/wide-.12)/.73,0,1);
  const heightLift=Math.round((1-clamp((s.a.y+s.b.y)/(2*tall),0,1))*4);
@@ -263,16 +393,34 @@ function useAdjustedFrame(scene,step,tracked){
  // Keep periodically sampling raw pixels. Avoid a second inference invocation.
  return tracked===0?step%3!==0:step%3===1;
 }
+const STRING_WHITE='#f2fff8',STRING_SHADOW='#0a1612';
 const VISUAL={
- guitar:{line:'#96ffd4',hit:'#ffecb3',life:570,amp:8},
- piano:{line:'#a9c6ff',hit:'#e0d4ff',life:420,amp:7},
- harp:{line:'#ffbcfa',hit:'#fff0b0',life:670,amp:10},
+ guitar:{life:720,frequency:10.8,damping:5.0,modes:4},
+ piano:{life:620,frequency:13.0,damping:6.7,modes:5},
+ harp:{life:770,frequency:9.6,damping:4.7,modes:5},
 };
-function waveOffset(kind,t,elapsed,force){
- const envelope=Math.sin(t*Math.PI),osc=(f,q)=>Math.sin(t*Math.PI*f-elapsed/q);
- if(kind==='piano')return envelope*Math.asin(osc(6,23))*1.16*(4+force*8);
- if(kind==='harp')return envelope*(osc(5,37)*.75+osc(9,43)*.35)*(7+force*9);
- return envelope*osc(3.2,37)*(6+force*8);
+function waveCoefficients(kind,elapsed,force,pos=.5,direction=1,length=180){
+ const config=VISUAL[kind]||VISUAL.guitar;
+ const t=Math.max(0,elapsed)/1000,p=clamp(pos,.075,.925);
+ const maximum=clamp(7+force*19,6,Math.max(6,Math.min(24,length*.14)));
+ const secondsBehind=Math.exp(-config.damping*t);
+ const scale=direction*maximum*secondsBehind*2/(Math.PI*Math.PI*p*(1-p));
+ const weights=[];
+ for(let n=1;n<=config.modes;n++){
+  const stiff=kind==='piano'?1+.008*n*n:1+.002*n*n;
+  const oscillation=Math.cos(2*Math.PI*config.frequency*n*t*stiff);
+  weights.push(scale*Math.sin(n*Math.PI*p)*oscillation*Math.exp(-(n-1)*3.2*t)/(n*n));
+ }
+ return weights;
+}
+function displacement(weights,t){
+ if(t<=0||t>=1)return 0;
+ let y=0;
+ for(let i=0;i<weights.length;i++)y+=weights[i]*Math.sin((i+1)*Math.PI*t);
+ return y;
+}
+function waveOffset(kind,t,elapsed,force,pos=.5,direction=1,length=180){
+ return displacement(waveCoefficients(kind,elapsed,force,pos,direction,length),t);
 }
 async function requestCamera(media,spec,preferFront){
  const video={width:{ideal:spec.sourceWidth},height:{ideal:spec.sourceHeight},frameRate:{ideal:spec.fps}};
@@ -323,28 +471,36 @@ function isMuted(g,string){return !!string&&g.selected.has(string.id);}
 function gestureAction(g,hands,strings,now,enabled,wide=700){
  if(!enabled){g.point=null;g.retract=null;return null;}
  if(g.selected.size){
-  const fists=hands.filter(h=>h.fist);
-  if(fists.length===1){
-   const f=fists[0]; const originMax=clamp(wide*.085,25,60);
-   if(!g.retract||g.retract.handId!==f.id||distance(f.palm,g.retract.origin)>originMax){
-    g.retract={handId:f.id,since:now,origin:f.palm,scale:f.scale,lowSince:null,baselineReady:false};
+  const group=g.selected.size>=2;
+  const grabs=hands.filter(h=>(h.fist||group&&h.compactGrab)&&h.scaleReliable!==false);
+  if(grabs.length===1){
+   const f=grabs[0],originMax=clamp(wide*.085,25,60);
+   if(!g.retract||g.retract.handId!==f.id||distance(f.palm,g.retract.origin)>originMax||now-g.retract.lastSeen>185){
+    g.retract={handId:f.id,since:now,origin:f.palm,scale:f.scale,lowSince:null,baselineReady:false,lastSeen:now};
    } else {
     const r=g.retract;
+    if(now-r.lastSeen>105)r.lowSince=null;
+    r.lastSeen=now;
     if(!r.baselineReady){
-     if(f.scale<r.scale*.92){r.scale=f.scale;r.since=now;}
-     if(now-r.since>=150)r.baselineReady=true;
+     if(f.scale<r.scale*.94){r.scale=f.scale;r.since=now;}
+     if(now-r.since>=(group?92:150))r.baselineReady=true;
     } else if(now-r.since>2200){
      g.retract=null;
     } else {
-     const smaller=f.scale<=r.scale*.875;
-     if(smaller)r.lowSince??=now;else if(f.scale>r.scale*.91)r.lowSince=null;
-     if(r.lowSince!==null&&now-r.lowSince>=125){
+     const smaller=f.scale<=r.scale*(group?.89:.875);
+     if(smaller)r.lowSince??=now;else if(f.scale>r.scale*(group?.93:.91))r.lowSince=null;
+     if(r.lowSince!==null&&now-r.lowSince>=(group?76:125)){
       const ids=[...g.selected];g.selected.clear();g.marks.clear();g.point=null;g.latch=null;g.retract=null;
       return {type:'delete',ids};
      }
     }
    }
    g.point=null;return null;
+  }
+  if(g.retract&&now-g.retract.lastSeen<=165){
+   // A partially occluded frame may interrupt the evidence; preserve the
+   // arming baseline briefly, but never count invisible time as retreat.
+   g.retract.lowSince=null;g.point=null;return null;
   }
  }
  g.retract=null;
@@ -488,6 +644,7 @@ function harpSample(rate,hz,force,position){
  const touches={points:new Map(),ids:[],start:null,near:null,preview:null,lock:false};
  const coarse=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedia('(max-width:840px)').matches;
  let profile=coarse?'lite':'hd',touchQuietUntil=0,lastPaint=-Infinity;
+ let coopOn=false,coopState={};
  by('profile').value=profile;
  const gesture={point:null,latch:null,selected:new Set(),marks:new Map(),retract:null};
  let instrument='guitar',cameraLook='natural',nextTrack=1,w=1,h=1,lastW=1,lastH=1,drawing=null,pointer=null,landmarker,stream,ac,master,volume=80,busy=false,previewRetry=false,frame=0,lastVideo=-1,tracks=[],lastFrame=0,activeVoices=0;
@@ -547,6 +704,7 @@ function harpSample(rate,hz,force,position){
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
   for(const item of [...state.strings,state.preview,touches.preview])if(item)for(const point of ['a','b']){item[point]={x:item[point].x*w/lastW,y:item[point].y*h/lastH};}
   gesture.point=null;gesture.latch=null;gesture.retract=null;
+  if(coopOn){coopState={};state.preview=null;state.draw=false;}
   state.edgeTrail=null;state.drawIds=null;
   const scaled=p=>({x:p.x*w/lastW,y:p.y*h/lastH});
   if(drawing)drawing.start=scaled(drawing.start);
@@ -557,23 +715,41 @@ function harpSample(rate,hz,force,position){
  new ResizeObserver(resize).observe(screen);resize();
  function setHint(){
   by('stringCount').textContent=format(state.strings.length)+' سیم';
-  if(!stream)hint.innerHTML=setup;
+  if(coopOn&&stream)hint.innerHTML='<b>دو نفر، یک سیم:</b> از دو طرف، دو مشت را نزدیک هم بیاورید، سپس آرام از هم دور کنید و دست‌ها را باز کنید.';
+  else if(!stream)hint.innerHTML=setup;
   else if(state.draw)hint.innerHTML='<b>حالا بکش:</b> دست‌ها را باز کن و بعد انگشت‌ها را رها کن.';
   else if(state.strings.length)hint.innerHTML='<b>بنواز یا بساز:</b> اشاره را از روی سیم‌ها رد کن یا سیم دیگری بساز.';
   else hint.innerHTML='<b>برای شروع:</b> شست و اشارهٔ هر دو دست را ببند و نزدیک هم بگیر.';
   stageStatus.textContent=touches.points.size?'لمس صفحه: بکش و رها کن':state.draw?'دست‌ها را باز کن، سپس رها کن':gesture.retract?.baselineReady?'همان مشت را آرام عقب بکش':gesture.selected.size?format(gesture.selected.size)+' سیم بی‌صداست؛ مکث دوباره برای فعال‌کردن':stream?'رد شدن: صدا · مکث: انتخاب':'لمس: بکش و رها کن · دوربین: دست‌ها را باز کن';
  }
- by('volume').oninput=e=>{
-  volume=Number(e.target.value);
-  by('volumeValue').textContent=format(volume)+'٪';
-  e.target.setAttribute('aria-valuetext',format(volume)+' درصد');
+ const instrumentNames={piano:'پیانو',harp:'چنگ دیجیتال',guitar:'گیتار'};
+ function setStagePane(which){
+  const help=which==='help',picker=which==='instrument';
+  by('stageHelp').hidden=!help;by('stagePicker').hidden=!picker;
+  by('stageHelpButton').setAttribute('aria-expanded',String(help));
+  by('stageInstrumentButton').setAttribute('aria-expanded',String(picker));
+  if(picker)by('stageInstrument').value=instrument;
+ }
+ function setVolume(value){
+  volume=clamp(Number(value)||0,0,100);
+  const label=format(volume)+'٪', spoken=format(volume)+' درصد';
+  for(const id of ['volume','stageVolume']){const field=by(id);field.value=volume;field.setAttribute('aria-valuetext',spoken);}
+  by('volumeValue').textContent=label;by('stageVolumeValue').textContent=label;
   if(ac&&master)master.gain.setTargetAtTime(VOLUME_FACTOR*volume/100,ac.currentTime,.015);
- };
- by('instrument').onchange=e=>{
-  instrument=['piano','harp'].includes(e.target.value)?e.target.value:'guitar';state.instrument=instrument;
+ }
+ by('volume').oninput=e=>setVolume(e.target.value);
+ by('stageVolume').oninput=e=>setVolume(e.target.value);
+ function setInstrument(value){
+  instrument=['piano','harp'].includes(value)?value:'guitar';state.instrument=instrument;
+  by('instrument').value=instrument;by('stageInstrument').value=instrument;
+  by('stageInstrumentButton').textContent='ساز: '+instrumentNames[instrument];
   void soundOn().catch(()=>{});
-  message('سازِ سیم‌های بعدی: '+({piano:'پیانو',harp:'چنگ دیجیتال (مدل‌سازی‌شده)',guitar:'گیتار'}[instrument]));
- };
+  message('سازِ سیم‌های بعدی: '+instrumentNames[instrument]+(instrument==='harp'?' (مدل‌سازی‌شده)':''));
+ }
+ by('instrument').onchange=e=>setInstrument(e.target.value);
+ by('stageHelpButton').onclick=()=>setStagePane(by('stageHelp').hidden?'help':null);
+ by('stageInstrumentButton').onclick=()=>setStagePane(by('stagePicker').hidden?'instrument':null);
+ by('stageInstrumentApply').onclick=()=>{setInstrument(by('stageInstrument').value);setStagePane(null);};
  by('look').onclick=()=>{
   cameraLook=cameraLook==='natural'?'studio':'natural';
   screen.classList.toggle('studio',cameraLook==='studio');
@@ -586,6 +762,7 @@ function harpSample(rate,hz,force,position){
   full.setAttribute('aria-label',expanded?'خروج از تمام‌صفحه':'تمام‌صفحه');
   full.setAttribute('aria-pressed',String(expanded));
   document.body.classList.toggle('stage-open',expanded);
+  if(!expanded)setStagePane(null);
   requestAnimationFrame(resize);
  }
  async function exitStage(){
@@ -633,11 +810,12 @@ function harpSample(rate,hz,force,position){
    try{item.src.stop(t+.024);}catch{}
   }
  }
- function play(string,force=.65,pos=.4,test=false){
+ function play(string,force=.65,pos=.4,test=false,impulse={}){
   if((!test&&!string)||isMuted(gesture,string))return;
   const [hz,note]=string?[string.hz,string.note]:notes[4];const now=performance.now(),kind=string?.instrument||instrument;
-  if(string&&!test&&now-string.lastPluck<88)return;
-  if(string){string.lastPluck=now;string.flash={time:now,pos,force};}
+  const delay=clamp(impulse.delay??0,0,.020);
+  if(string&&!test&&now-string.lastPluck<59)return;
+  if(string){string.lastPluck=now;string.flash={time:now+delay*1000,pos,force,direction:impulse.direction??1};}
   by('note').textContent=note;
   if(!ac||ac.state!=='running'||activeVoices>=20)return;
   const take=chooseSample(kind,hz,force),src=ac.createBufferSource(), gain=ac.createGain(), color=ac.createBiquadFilter();
@@ -656,12 +834,12 @@ function harpSample(rate,hz,force,position){
    if(string){const voices=sounding.get(string.id);voices?.delete(voice);if(voices&&!voices.size)sounding.delete(string.id);}
    activeVoices=Math.max(0,activeVoices-1);src.disconnect();color.disconnect();gain.disconnect();
   };
-  src.start();
+  src.start(ac.currentTime+delay);
  }
  function position(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
  function capture(e){try{canvas.setPointerCapture?.(e.pointerId);}catch{}}
  function hushCameraForTouch(){
-  touchQuietUntil=performance.now()+240;pointer=null;
+  touchQuietUntil=performance.now()+240;pointer=null;coopState={};
   state.draw=false;state.preview=null;state.missingSince=null;state.unpinchSince=null;
   gesture.point=null;gesture.retract=null;
  }
@@ -675,8 +853,13 @@ function harpSample(rate,hz,force,position){
   else{const near=nearestString(p,state.strings,15);if(near){try{await soundOn();play(near.item,.65,near.t);}catch{}}}
   try{await soundOn();}catch{}
  });
- function sweep(a,b,exclude){
-  for(const s of state.strings)if(s.id!==exclude&&!isMuted(gesture,s)){const hit=pluckCross(a,b,s);if(hit)play(s,hit.force,hit.t);}
+ function sweep(a,b,exclude,elapsed=35){
+  if(!a||!b||distance(a,b)>Math.max(185,Math.min(w,h)*.73))return;
+  const hits=orderedCrossings(a,b,state.strings,s=>s.id!==exclude&&!isMuted(gesture,s),elapsed);
+  const first=hits[0]?.u??0;
+  for(const hit of hits){
+   play(hit.string,hit.force,hit.t,false,{direction:hit.direction,delay:Math.min(.017,(hit.u-first)*.021)});
+  }
  }
  canvas.addEventListener('pointermove',e=>{const p=position(e);
   if(e.pointerType==='touch'){updateScreenTouch(touches,e.pointerId,p);return;}
@@ -710,12 +893,25 @@ function harpSample(rate,hz,force,position){
   if(landmarker)return landmarker;
   const vision=await import(runtime+'/vision_bundle.mjs');
   const files=await vision.FilesetResolver.forVisionTasks(runtime);
-  landmarker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.48,minHandPresenceConfidence:.49,minTrackingConfidence:.48});
+  landmarker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:coopOn?4:2,minHandDetectionConfidence:.48,minHandPresenceConfidence:.49,minTrackingConfidence:.48});
   return landmarker;
  }
+ by('players').onchange=async e=>{
+  if(busy){e.target.value=coopOn?'coop':'solo';return;}
+  const wanted=e.target.value==='coop';
+  if(wanted===coopOn)return;
+  coopState={};state.draw=false;state.preview=null;state.edgeTrail=null;state.drawIds=null;
+  gesture.point=null;gesture.latch=null;gesture.retract=null;
+  for(const id of gesture.selected)stopVoices(id);
+  gesture.selected.clear();gesture.marks.clear();tracks=[];coopOn=wanted;
+  busy=true;
+  try {if(landmarker)await landmarker.setOptions({numHands:coopOn?4:2});}
+  catch {coopOn=!wanted;e.target.value=coopOn?'coop':'solo';message('تغییر تعداد دست‌ها ممکن نشد. حالت قبلی حفظ شد.',true);}
+  finally{busy=false;setHint();}
+ };
  function stop(){
   stream?.getTracks().forEach(t=>t.stop());stream=null;previewRetry=false;video.srcObject=null;tracks=[];lastVideo=-1;
-  drawing=null;state.draw=false;state.preview=null;screen.classList.remove('live');
+  drawing=null;state.draw=false;state.preview=null;coopState={};screen.classList.remove('live');
   by('resolution').hidden=true;fpsLabel.hidden=true;handBadges.forEach(b=>b.hidden=true);camera.textContent='روشن‌کردن دوربین';setHint();
  }
  by('profile').onchange=e=>{
@@ -774,11 +970,18 @@ function harpSample(rate,hz,force,position){
   const opened=[8,12,16,20].filter(i=>distance(dots[i],dots[i-3])>distance(dots[i-2],dots[i-3])*1.70 && distance(dots[i],dots[0])>distance(dots[i-2],dots[0])*1.08);
   const closed=[8,12,16,20].every(i=>distance(dots[i],dots[0])<distance(dots[i-2],dots[0])*1.13 && distance(dots[i],dots[i-3])<palm*.68);
   const thumbOpen=distance(dots[4],dots[9])>palm*.85 && distance(dots[4],dots[5])>palm*.66;
+  const visible=i=>inside(l[i],{left:.012,right:.988,top:.012,bottom:.988});
+  const scaleReliable=visible(0)&&[5,9,17].filter(visible).length>=2;
+  const foldedVisible=[12,16,20].filter(i=>visible(i)&&visible(i-3)
+    &&distance(dots[i],dots[i-3])<palm*.64&&distance(dots[i],dots[0])<distance(dots[i-2],dots[0])*1.15).length;
+  const compactGrab=scaleReliable&&visible(4)&&visible(8)&&ratio<.43&&foldedVisible>=1&&opened.filter(visible).length<=1;
   const fist=closed&&!thumbOpen;
   const profileCfg=CAMERA_PROFILES[profile];
   const pinch=!fist&&ratio<(old?.pinch?profileCfg.pinchHold:profileCfg.pinchStart);
-  return {dots,index,pin,pinch,fist,extended:opened.includes(8),fingers:opened.length+Number(thumbOpen),
-   wrist:dots[0], palm:mix(dots[0],dots[9],.64),
+  return {dots,index,pin,pinch,fist,compactGrab,scaleReliable,extended:opened.includes(8),fingers:opened.length+Number(thumbOpen),
+   wrist:dots[0], palm:mix(dots[0],dots[9],.64),palmSize:palm,
+   almostExtended:distance(index,dots[5])>distance(dots[6],dots[5])*1.34&&distance(index,dots[0])>distance(dots[6],dots[0])*1.015,
+   indexReliable:inside(l[8],{left:.012,right:.988,top:.012,bottom:.988}),
    pinReliable:inside(l[4],{left:-.02,right:1.02,top:-.02,bottom:1.02})&&inside(l[8],{left:-.02,right:1.02,top:-.02,bottom:1.02}),
    scale:(distance(dots[0],dots[5])+distance(dots[0],dots[9])+distance(dots[0],dots[17]))/(3*vw),
    depth:((l[8].z??0)-(l[5].z??0))*vw/palm};
@@ -805,17 +1008,25 @@ function harpSample(rate,hz,force,position){
    const v=prior?hand(result.landmarks[i],prior):p;
    v.id=prior?.id??nextTrack++;
    v.fingerStatus=stableFingerCount(prior?.fingerStatus,fingerCount(result.landmarks[i]),now);
-   v.previous=prior?.extended&&!prior?.pinch?prior.index:null;
+   v.sampleAt=now;
+   v.canStrum=!v.fist&&!v.pinch&&(v.extended||(prior?.extended&&v.almostExtended));
+   v.stroke=strumMotion(prior,v,now,w,h);
    return v;
   });
   const was=state.draw;state.changed=false;
   const bothPinching=next.length===2&&next.every(p=>p.pinch);
   const screenTouch=touches.points.size>0||now<touchQuietUntil;
-  if(!screenTouch)cameraDrawing(state,next,w,h,now,cfg,frameBounds());
+  if(!screenTouch){
+   if(coopOn){
+    const made=updateCoop(coopState,next,now,w,h,cfg);
+    if(made){addString(state,made,w,h);state.changed=true;}
+    state.draw=!!coopState.ids;state.preview=coopState.preview||null;
+   } else cameraDrawing(state,next,w,h,now,cfg,frameBounds());
+  }
   if(state.changed||state.draw!==was)setHint();
-  const pointing=next.filter(p=>p.extended&&!p.pinch&&!p.fist);
+  const strumming=next.filter(p=>p.stroke);
   const oldRetract=gesture.retract?.baselineReady;
-  const action=gestureAction(gesture,next,state.strings,now,!screenTouch&&!state.draw&&!state.changed&&!bothPinching,w);
+  const action=coopOn?null:gestureAction(gesture,next,state.strings,now,!screenTouch&&!state.draw&&!state.changed&&!bothPinching,w);
   if(action?.type==='delete'){
    for(const id of action.ids)stopVoices(id);
    const count=removeSelected(state,action.ids);
@@ -825,7 +1036,7 @@ function harpSample(rate,hz,force,position){
    message(action.selected?'سیم انتخاب شد و فعلاً بی‌صداست.':'سیم دوباره آمادهٔ نواختن است.');
    setHint();
   } else if(oldRetract!==gesture.retract?.baselineReady)setHint();
-  if(!screenTouch&&!state.draw&&!state.changed&&!bothPinching)for(const p of pointing)sweep(p.previous,p.index,action?.type==='select'?action.id:null);
+  if(!screenTouch&&!state.draw&&!state.changed&&!bothPinching)for(const p of strumming)sweep(p.stroke.a,p.stroke.b,action?.type==='select'?action.id:null,p.stroke.elapsed);
   const actual=video.videoWidth+'×'+video.videoHeight,res=by('resolution');
   if(res.textContent!==actual)res.textContent=actual;
   tracks=next;updateHandBadges(next);
@@ -844,20 +1055,25 @@ function harpSample(rate,hz,force,position){
    const {a,b,flash}=string,l=distance(a,b)||1,preview=string===previewItem;
    const kind=string.instrument||state.instrument,visual=VISUAL[kind]||VISUAL.guitar;
    const elapsed=flash?now-flash.time:visual.life;
-   const glow=flash&&!isMuted(gesture,string)?clamp(1-elapsed/visual.life,0,1):0;
-   const selected=gesture.selected.has(string.id);
-   const deleting=selected||string.id===gesture.point?.id;
-   ctx.save();ctx.shadowBlur=glow?22:(preview||deleting?14:4);ctx.shadowColor=selected?'#ffd36d':deleting?'#f0aa97':glow?visual.hit:visual.line;
+   const glow=flash&&elapsed>=0&&!isMuted(gesture,string)?clamp(1-elapsed/visual.life,0,1):0;
+   const selected=gesture.selected.has(string.id),targeting=string.id===gesture.point?.id;
+   ctx.save();ctx.shadowBlur=glow?13:preview?7:0;ctx.shadowColor=STRING_WHITE;
    ctx.beginPath();ctx.moveTo(a.x,a.y);
-   if(glow)for(let i=1;i<=38;i++){const t=i/38,p=mix(a,b,t),off=glow*waveOffset(kind,t,elapsed,flash?.force??0);
-    ctx.lineTo(p.x-(b.y-a.y)*off/l,p.y+(b.x-a.x)*off/l);}
-   else ctx.lineTo(b.x,b.y);
-   ctx.strokeStyle=selected?(gesture.retract?.baselineReady?'#ff8b8b':'#ffd36d'):deleting?'#f0aa97':glow?visual.hit:preview?'#ecfff7':visual.line;ctx.lineWidth=glow||deleting?3.5:2.7;
-   ctx.save();ctx.shadowBlur=0;ctx.strokeStyle='#13231d';ctx.lineWidth+=2.4;ctx.stroke();ctx.restore();ctx.stroke();
+   if(glow){
+    const weights=waveCoefficients(kind,elapsed,flash.force,flash.pos,flash.direction,l);
+    const steps=coarse?23:34;
+    for(let i=1;i<=steps;i++){
+     const t=i/steps,p=mix(a,b,t),off=displacement(weights,t);
+     ctx.lineTo(p.x-(b.y-a.y)*off/l,p.y+(b.x-a.x)*off/l);
+    }
+   } else ctx.lineTo(b.x,b.y);
+   ctx.strokeStyle=STRING_WHITE;ctx.lineWidth=glow?2.95:preview||targeting?2.65:2.35;
+   if(selected){ctx.setLineDash([6,4]);ctx.globalAlpha=gesture.retract?.baselineReady?.53:.68;}
+   ctx.save();ctx.shadowBlur=0;ctx.strokeStyle=STRING_SHADOW;ctx.lineWidth+=1.9;ctx.stroke();ctx.restore();ctx.stroke();
    ctx.restore();
    if(selected){
     const p=mix(a,b,gesture.marks.get(string.id)??.50);
-    ctx.beginPath();ctx.arc(p.x,p.y,8.5,0,Math.PI*2);ctx.strokeStyle='#ffdc8d';ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.arc(p.x,p.y,8.5,0,Math.PI*2);ctx.strokeStyle=STRING_WHITE;ctx.lineWidth=1.6;ctx.stroke();
    }
   }
   if(gesture.point&&!state.draw){
@@ -866,12 +1082,12 @@ function harpSample(rate,hz,force,position){
     const x=geometry(pt.at,s).t, p=mix(s.a,s.b,clamp(x,0,1));
     const progress=clamp((now-pt.since)/pt.dwell,0,1);
     ctx.beginPath();ctx.arc(p.x,p.y,12,-Math.PI/2,progress*Math.PI*2-Math.PI/2);
-    ctx.strokeStyle=gesture.selected.has(s.id)?'#9df9e7':'#ffdc8d';ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle=STRING_WHITE;ctx.lineWidth=1.8;ctx.stroke();
    }
   }
   if(!all.length&&!stream&&!drawing){
    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ccdfd6';ctx.font='14px Tahoma, sans-serif';ctx.fillText('اینجا سیم بکش',w/2,h/2+27);
-   ctx.beginPath();ctx.setLineDash([5,7]);ctx.moveTo(w*.37,h/2);ctx.lineTo(w*.63,h/2);ctx.strokeStyle='#a9ffd077';ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();ctx.setLineDash([5,7]);ctx.moveTo(w*.37,h/2);ctx.lineTo(w*.63,h/2);ctx.strokeStyle='#f2fff877';ctx.stroke();ctx.setLineDash([]);
   }
   frame=requestAnimationFrame(render);
  }
@@ -879,4 +1095,4 @@ function harpSample(rate,hz,force,position){
  window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(frame);ac?.close().catch(()=>{});},{once:true});
 })();
 </script>
-<script defer src="./offline-button-v8.js"></script></body></html>
+<script defer src="./offline-button-v10.js"></script></body></html>
