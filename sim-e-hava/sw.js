@@ -1,9 +1,9 @@
 'use strict';
-const CACHE='sim-e-hava-offline-v13';
+const CACHE='sim-e-hava-offline-v14';
 const BASE=new URL(self.registration.scope);
-const FALLBACK=['sim-e-hava-offline-v12','sim-e-hava-offline-v11','sim-e-hava-offline-v10','sim-e-hava-offline-v9','sim-e-hava-offline-v8','sim-e-hava-offline-v7','sim-e-hava-offline-v6','sim-e-hava-offline-v5'];
+const FALLBACK=['sim-e-hava-offline-v13','sim-e-hava-offline-v12','sim-e-hava-offline-v11','sim-e-hava-offline-v10','sim-e-hava-offline-v9','sim-e-hava-offline-v8','sim-e-hava-offline-v7','sim-e-hava-offline-v6','sim-e-hava-offline-v5'];
 const fallback=async key=>{for(const n of FALLBACK){const r=await (await caches.open(n)).match(key);if(r)return r;}};
-const files=['./','./offline-button-v13.js','./vision_bundle.mjs','./hand_landmarker.task','./vision_wasm_internal.js','./vision_wasm_internal.wasm','./vision_wasm_nosimd_internal.js','./vision_wasm_nosimd_internal.wasm'];
+const files=['./','./offline-button-v14.js','./pose_landmarker_lite.task','./vision_bundle.mjs','./hand_landmarker.task','./vision_wasm_internal.js','./vision_wasm_internal.wasm','./vision_wasm_nosimd_internal.js','./vision_wasm_nosimd_internal.wasm'];
 const url=p=>new URL(p,BASE).href;
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
@@ -14,12 +14,15 @@ self.addEventListener('message',e=>{
   try{
    const c=await caches.open(CACHE);
    for(let i=0;i<files.length;i++){
-    const u=url(files[i]); const r=await fetch(u,{cache:'reload',credentials:'same-origin'});
+    const item=files[i], u=url(item);
+    const stable=/^\.\/(?:vision_bundle\.mjs|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)|(?:hand_landmarker|pose_landmarker_lite)\.task)$/.test(item);
+    const cached=stable?(await c.match(u)||await fallback(u)):null;
+    const r=cached||await fetch(u,{cache:'reload',credentials:'same-origin'});
     if(!r.ok||r.redirected)throw Error('Asset not available');
     await c.put(u,r);
     port.postMessage({done:i+1,total:files.length});
    }
-   await c.put(url('./__offline_ready_v13__'),new Response('ready'));
+   await c.put(url('./__offline_ready_v14__'),new Response('ready'));
    port.postMessage({ready:true});
   }catch{port.postMessage({error:true});}
  })());
@@ -38,7 +41,7 @@ self.addEventListener('fetch',e=>{
    return await c.match(url('./'))||await fallback(url('./'))||new Response('ابتدا یک‌بار برنامه را آنلاین باز و برای آفلاین ذخیره کنید.',{status:503,headers:{'Content-Type':'text/plain; charset=UTF-8'}});
   })());return;
  }
- if(['./offline-button.js','./offline-button-v6.js','./offline-button-v7.js','./offline-button-v8.js','./offline-button-v9.js','./offline-button-v10.js','./offline-button-v11.js','./offline-button-v12.js'].some(f=>url(f)===u.href)||files.slice(1).some(f=>url(f)===u.href)){
+ if(['./offline-button.js','./offline-button-v6.js','./offline-button-v7.js','./offline-button-v8.js','./offline-button-v9.js','./offline-button-v10.js','./offline-button-v11.js','./offline-button-v12.js','./offline-button-v13.js'].some(f=>url(f)===u.href)||files.slice(1).some(f=>url(f)===u.href)){
   e.respondWith((async()=>{
    const c=await caches.open(CACHE);
    return await c.match(q)||await fallback(q)||fetch(q);
