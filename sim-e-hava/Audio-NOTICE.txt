@@ -1,0 +1,16 @@
+Guitar: Meta Open Sound nylon guitar samples, CC0 1.0.
+https://github.com/facebookincubator/Meta-open-sound
+https://creativecommons.org/publicdomain/zero/1.0/
+The samples are trimmed/faded, converted to mono, and encoded as MP3 for browser playback:
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringLowE_Vel01Finger_E2_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringLowE_Vel02Pick_E2_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel01Finger_A2_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel02Pick_A2_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel01Finger_D3_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel02Pick_D3_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel01Finger_G3_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel02Pick_G3_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel01Finger_B3_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel02Pick_B3_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringB_Vel01Finger_E4_01.ogg
+systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringB_Vel02Pick_E4_01.ogg
