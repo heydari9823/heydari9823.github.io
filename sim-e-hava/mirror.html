@@ -47,11 +47,11 @@ body.stage-expanded{overflow:hidden}
 <div class="stage-tools"><button id="mirrorGuideToggle" type="button" aria-controls="mirrorGuide" aria-expanded="false">راهنما</button><button id="mirrorFull" type="button" aria-pressed="false">تمام‌صفحه ⛶</button></div>
 <section class="stage-help" id="mirrorGuide" hidden aria-labelledby="mirrorGuideTitle">
 <h2 id="mirrorGuideTitle">راهنمای آینهٔ جادویی</h2><ol>
-<li>«روشن‌کردن دوربین» را بزن و به مرورگر اجازه بده.</li>
+<li>«روشن‌کردن دوربین و نمایش تصویر» را بزن و به مرورگر اجازه بده. برای پنهان‌کردن محیط، دکمهٔ تصویر واقعی را بزن.</li>
 <li>برای حرکت زانو و کف پا، کامل داخل کادر بایست؛ برای نشستن، «بالاتنه» را انتخاب کن.</li>
 <li>ربات، فضانورد یا عروسک را از تنظیمات آینه انتخاب کن.</li>
 <li>عکس معمولی فقط کارتون است. برای عکس واقعی، «نمایش تصویر واقعی» را روشن کن و «عکس با تصویر واقعی» را بزن؛ قبل از دانلود می‌توانی عکس را ببینی یا لغو کنی.</li>
-</ol><div class="controls"><button id="stageCamera" type="button">روشن‌کردن دوربین</button><button id="stageReal" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی</button><select id="stageAvatar" aria-label="شخصیت"><option value="robot">ربات</option><option value="astronaut">فضانورد</option><option value="doll">عروسک</option></select><label class="setting"><input type="checkbox" id="stageUpper"> بالاتنه</label><button id="stageSnapReal" type="button" class="wide" hidden disabled>عکس با تصویر واقعی</button></div><button id="mirrorGuideClose" type="button">بستن راهنما</button></section>
+</ol><div class="controls"><button id="stageCamera" type="button">روشن‌کردن دوربین و نمایش تصویر</button><button id="stageReal" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی</button><select id="stageAvatar" aria-label="شخصیت"><option value="robot">ربات</option><option value="astronaut">فضانورد</option><option value="doll">عروسک</option></select><label class="setting"><input type="checkbox" id="stageUpper"> بالاتنه</label><button id="stageSnapReal" type="button" class="wide" hidden disabled>عکس با تصویر واقعی</button></div><button id="mirrorGuideClose" type="button">بستن راهنما</button></section>
 <div class="stage-modal" id="photoReview" role="dialog" aria-modal="true" aria-labelledby="photoReviewTitle" hidden><article>
 <h2 id="photoReviewTitle">پیش‌نمایش عکس با تصویر واقعی</h2>
 <p>افراد و فضای اطراف هم ممکن است در این عکس باشند. قبل از دانلود کادر را بررسی کن.</p>
@@ -64,7 +64,7 @@ body.stage-expanded{overflow:hidden}
 <button type="button" data-kind="astronaut" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="10" r="8"/><path d="M6 9h12l-1 5H7L6 9Zm1 9-2 4m12-4 2 4M3 22h18"/></svg>فضانورد</button>
 <button type="button" data-kind="doll" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="m8 10-4 5m12-5 4 5m-8-5-6 10h12l-6-10Z"/></svg>عروسک</button>
 </div><label class="setting"><input type="checkbox" id="upper"> بالاتنه برای حالت نشسته</label>
-<div class="controls"><button id="start" type="button" class="primary">روشن‌کردن دوربین</button><button id="demo" type="button">نمایش بدون دوربین</button>
+<div class="controls"><button id="start" type="button" class="primary">روشن‌کردن دوربین و نمایش تصویر</button><button id="demo" type="button">نمایش بدون دوربین</button>
 <button id="real" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی دوربین</button><button id="snap" type="button" class="wide">گرفتن عکس کارتونی</button><button id="snapReal" type="button" class="wide" hidden disabled>عکس با تصویر واقعی</button><a id="download" class="button wide" download="Air-Strings-Mirror.png" hidden>دانلود عکس کارتونی</a></div>
 <p id="status" role="status">نمایش بدون دوربین آماده است.</p><p class="real-preview-note">با نمایش تصویر واقعی، افراد و فضای اطراف هم روی همین صفحه دیده می‌شوند. عکس معمولی فقط کارتون است. عکس با تصویر واقعی جداست و فقط اگر بعد از پیش‌نمایش «دانلود» را بزنی ذخیره می‌شود. هیچ عکسی ارسال نمی‌شود.</p><p>برای حرکت پاها، زانوها و کف پا را داخل کادر بگذار. این حالت جزئیات انگشت‌ها را دنبال نمی‌کند.</p></aside></div></main>
 <script>
@@ -80,6 +80,128 @@ function demoMirror(w,h,t){
  const p=(u,v)=>({x:x+u*s,y:y+v*s});
  return {0:p(0,-.34),11:p(-.34,0),12:p(.34,0),13:p(-.57,.22),14:p(.57,.19),15:{x:x-s*.69,y:y+b+s*.44},16:{x:x+s*.72,y:y+a+s*.38},23:p(-.23,.54),24:p(.23,.54),25:p(-.26,.80),26:p(.26,.80),27:p(-.30,1.035),28:p(.30,1.035),29:p(-.28,1.08),30:p(.29,1.08),31:p(-.41,1.12),32:p(.42,1.12)};
 }
+function paintPremiumRobot(c,p,upper,t){
+ const a=p[11],b=p[12];if(!a||!b)return;
+ const dist=(x,y)=>Math.hypot(x.x-y.x,x.y-y.y);
+ const mid=(x,y)=>({x:(x.x+y.x)/2,y:(x.y+y.y)/2});
+ const S=Math.max(12,dist(a,b)),chest=mid(a,b),waist=p[23]&&p[24]?mid(p[23],p[24]):null;
+ const dark='#091322',edge='#293d54',aqua='#77ffe3';
+ const shell=[[0,'#506880'],[.17,'#90aabe'],[.34,'#f1ffff'],[.45,'#c7e1eb'],[.7,'#738fa6'],[1,'#213448']];
+ const metal=[[0,'#091724'],[.19,'#537591'],[.31,'#9cc0ce'],[.51,'#273b50'],[.78,'#425c71'],[1,'#101929']];
+ const lens=[[0,'#162a3d'],[.25,'#30566c'],[.45,'#102232'],[1,'#040c18']];
+ function grad(x0,y0,x1,y1,stops){const g=c.createLinearGradient(x0,y0,x1,y1);for(const [n,col] of stops)g.addColorStop(n,col);return g;}
+ function path(fn,fill,stroke,width=.013){
+  c.beginPath();fn();if(fill){c.fillStyle=fill;c.fill();}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+ }
+ function rr(x,y,w,h,r,fill,stroke,width=.013){path(()=>c.roundRect(x,y,w,h,r),fill,stroke,width);}
+ function dot(x,y,r,fill,stroke){path(()=>c.arc(x,y,r,0,Math.PI*2),fill,stroke);}
+ function line(x,y,x2,y2,stroke,w){path(()=>{c.moveTo(x,y);c.lineTo(x2,y2);},null,stroke,w);}
+ function at(q,angle,fn){c.save();c.translate(q.x,q.y);c.rotate(angle);c.scale(S,S);fn();c.restore();}
+ function shaft(x,y,w0,w1,style='shell',ridges=false){
+  if(!x||!y)return;
+  const d=dist(x,y)/S;if(d<.02)return;
+  at(x,Math.atan2(y.y-x.y,y.x-x.x)-Math.PI/2,()=>{
+   path(()=>{c.moveTo(-w0/2,.006);c.quadraticCurveTo(0,-.07,w0/2,.006);c.lineTo(w1/2,d-.015);c.quadraticCurveTo(0,d+.052,-w1/2,d-.015);c.closePath();},grad(-w0/2,0,w0/2,0,style==='shell'?shell:metal),dark,.022);
+   line(-w0*.28,d*.14,-w1*.25,d*.76,'#e1fbff9c',.015);
+   line(w0*.24,d*.18,w1*.24,d*.73,'#14223498',.018);
+   if(ridges)for(let j=1;j<=3;j++)line(-w1*.20,d*(.67+j*.05),w1*.22,d*(.67+j*.05),'#1a2c3b',.012);
+  });
+ }
+ function hub(q,r,luminous=false){if(!q)return;at(q,0,()=>{
+  dot(0,0,r,grad(-r,-r,r,r,metal),dark);
+  dot(0,0,r*.67,grad(-r,0,r,0,shell),edge);dot(0,0,r*.31,luminous?aqua:'#2a445a',dark);
+ });}
+ const rot=Math.atan2(b.y-a.y,b.x-a.x)+(b.x<a.x?Math.PI:0);
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+ const left=a.x<=b.x?a:b,right=a.x<=b.x?b:a;
+ const bodyYaw=clamp(((left.z||0)-(right.z||0))/Math.max(14,S)*.85,-.80,.80);
+ let headYaw=bodyYaw*.72;
+ if(p[7]&&p[8]&&p[0]){
+  const pivot=mid(p[7],p[8]),span=dist(p[7],p[8]);
+  if(span>S*.12)headYaw=clamp((p[0].x-pivot.x)/span*2.35+bodyYaw*.28,-.85,.85);
+ }
+ function perspective(yaw){c.transform(1-Math.abs(yaw)*.24,0,yaw*.13,1,yaw*.060,0);}
+
+ c.lineCap='round';c.lineJoin='round';
+ if(!upper)for(const [hip,knee,ankle,heel,toe] of [[23,25,27,29,31],[24,26,28,30,32]]){
+  shaft(p[hip],p[knee],.31,.19);shaft(p[knee],p[ankle],.23,.13,'shell',true);
+  hub(p[knee],.126,true);hub(p[ankle],.077);
+  const x=p[heel]||p[ankle],y=p[toe];
+  if(x&&y)at(x,Math.atan2(y.y-x.y,y.x-x.x),()=>{
+   const d=Math.min(.42,Math.max(.09,dist(x,y)/S));
+   path(()=>{c.moveTo(-.08,-.075);c.quadraticCurveTo(.04,-.11,d*.69,-.08);c.quadraticCurveTo(d+.08,-.065,d+.075,.048);c.quadraticCurveTo(d*.86,.10,-.08,.087);c.closePath();},grad(0,-.095,0,.09,shell),dark,.02);
+   line(-.02,.049,d*.90,.049,'#172a3c',.027);line(d*.56,-.047,d*.86,-.029,aqua,.013);
+  });
+ }
+ for(const [shoulder,elbow,wrist] of [[11,13,15],[12,14,16]].sort(([m],[n])=>(p[n]?.z||0)-(p[m]?.z||0))){
+  shaft(p[shoulder],p[elbow],.25,.148);shaft(p[elbow],p[wrist],.195,.104,'shell',true);hub(p[elbow],.10,true);
+  if(p[wrist]&&p[elbow]){
+   const d=p[wrist],e=p[elbow];
+   at(d,Math.atan2(d.y-e.y,d.x-e.x)-Math.PI/2,()=>{
+    rr(-.068,-.055,.136,.105,.038,grad(-.068,0,.068,0,metal),dark);
+    // Single closed, sculpted hand silhouette: the input tracks the wrist, not fingers.
+    path(()=>{c.moveTo(-.052,.025);c.bezierCurveTo(-.089,.07,-.101,.15,-.064,.193);c.quadraticCurveTo(0,.229,.068,.19);c.bezierCurveTo(.095,.147,.079,.053,.048,.025);c.closePath();},grad(-.086,0,.086,0,shell),dark,.018);
+    line(-.038,.106,.006,.136,'#4d6b7f',.014);
+   });
+  }
+ }
+ if(waist){
+  const d=dist(chest,waist)/S,angle=Math.atan2(waist.y-chest.y,waist.x-chest.x)-Math.PI/2;
+  at(waist,angle,()=>{
+   rr(-.33,-.110,.66,.238,.075,grad(-.33,0,.33,0,metal),dark,.022);
+   path(()=>{c.moveTo(-.30,-.10);c.lineTo(-.20,.12);c.quadraticCurveTo(0,.21,.20,.12);c.lineTo(.30,-.10);c.closePath();},grad(-.30,0,.30,0,shell),dark,.019);
+   rr(-.14,-.066,.28,.133,.035,grad(-.14,0,.14,0,metal),dark);line(-.062,.003,.062,.003,aqua,.017);
+  });
+  at(chest,angle,()=>{
+   const L=Math.min(1.05,Math.max(.36,d));
+   rr(-.23,L*.48,.46,L*.52,.085,grad(-.23,0,.23,0,metal),dark);
+   for(let i=0;i<4;i++){const y=L*(.53+i*.085);line(-.174,y,.174,y,'#0d1d2c',.025);line(-.139,y-.009,.139,y-.009,'#99b6c66b',.009);}
+  });
+ }
+ at(chest,rot,()=>{
+  perspective(bodyYaw);
+  const length=waist?Math.min(.78,Math.max(.36,dist(chest,waist)/S*.67)):.5;
+  for(const z of [-1,1]){
+   c.save();c.scale(z,1);
+   path(()=>{c.moveTo(.32,-.13);c.bezierCurveTo(.45,-.22,.58,-.16,.65,-.035);c.lineTo(.62,.148);c.bezierCurveTo(.53,.194,.44,.121,.37,.09);c.closePath();},grad(.29,-.17,.65,.14,shell),dark,.024);
+   line(.48,-.115,.59,-.056,'#f4fbffba',.019);
+   c.restore();
+  }
+  path(()=>{c.moveTo(-.47,.012);c.quadraticCurveTo(-.36,-.15,-.12,-.104);c.lineTo(0,-.058);c.lineTo(.12,-.104);c.quadraticCurveTo(.36,-.15,.47,.012);c.bezierCurveTo(.44,length*.63,.33,length*.86,.205,length);c.quadraticCurveTo(0,length*1.12,-.205,length);c.bezierCurveTo(-.33,length*.86,-.44,length*.63,-.47,.012);c.closePath();},grad(0,-.13,.09,length,shell),dark,.025);
+  for(const z of [-1,1]){
+   c.save();c.scale(z,1);
+   path(()=>{c.moveTo(.042,.006);c.quadraticCurveTo(.22,-.048,.408,.029);c.quadraticCurveTo(.37,length*.49,.24,length*.66);c.lineTo(.083,length*.52);c.closePath();},grad(.06,0,.44,length*.60,shell),'#56758b',.013);
+   line(.11,.091,.336,.114,'#f2ffffa9',.015);
+   line(.137,length*.63,.215,length*.75,'#344e64',.022);
+   c.restore();
+  }
+  path(()=>{c.moveTo(0,length*.24);c.lineTo(.11,length*.43);c.lineTo(.069,length*.69);c.lineTo(-.069,length*.69);c.lineTo(-.11,length*.43);c.closePath();},grad(-.1,0,.1,length*.6,metal),dark);
+  const core=grad(-.057,0,.057,length*.65,[[0,'#f3ffff'],[.44,aqua],[1,'#2ea5b2']]);
+  path(()=>{c.moveTo(0,length*.33);c.lineTo(.060,length*.45);c.lineTo(.039,length*.59);c.lineTo(-.039,length*.59);c.lineTo(-.060,length*.45);c.closePath();},core,'#0b5864',.009);
+ });
+ if(!p[0])return;
+ const head=p[0],hyp=Math.max(.08,dist(chest,head)/S);
+ const y={x:head.x+(chest.x-head.x)*.46,y:head.y+(chest.y-head.y)*.46};
+ if(hyp>.21)shaft(y,chest,.17,.22,'metal',true);
+ at(head,rot*.75,()=>{
+  perspective(headYaw);
+  for(const z of [-1,1]){rr(z*.274-(z>0?0:.056),-.15,.056,.205,.023,grad(0,-.15,0,.05,metal),dark);dot(z*.304,-.056,.016,aqua,dark);}
+  path(()=>{c.moveTo(-.275,-.087);c.bezierCurveTo(-.292,-.357,-.17,-.418,0,-.413);c.bezierCurveTo(.17,-.418,.292,-.357,.275,-.087);c.lineTo(.232,.105);c.lineTo(.139,.192);c.quadraticCurveTo(0,.234,-.139,.192);c.lineTo(-.232,.105);c.closePath();},grad(-.27,-.32,.23,.22,shell),dark,.021);
+  path(()=>{c.moveTo(-.231,-.123);c.quadraticCurveTo(-.18,-.197,0,-.179);c.quadraticCurveTo(.18,-.197,.231,-.123);c.lineTo(.201,.005);c.quadraticCurveTo(.10,.087,0,.038);c.quadraticCurveTo(-.10,.087,-.201,.005);c.closePath();},grad(0,-.2,0,.08,lens),dark,.012);
+  for(const z of [-1,1]){
+   c.save();c.scale(z,1);
+   const blink=(t%4600)>4460;
+   const shift=headYaw*z*.032;
+   line(.044+shift,-.071,.153+shift,-.065,aqua,blink?.010:.026);
+   line(.161,-.274,.208,-.192,'#fbfffebf',.014);
+   line(.086,.126,.159,.103,'#526e82',.015);
+   c.restore();
+  }
+  line(-.042,.149,.042,.149,'#183b4e',.016);
+ });
+}
+
 function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
  const k=MIRROR_AVATARS[kind]||MIRROR_AVATARS.robot;
  c.save();
@@ -92,6 +214,7 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
   c.fillStyle='#ffe9b546';for(let i=0;i<38;i++){const x=((i*389)%997)/997*w,y=((i*247)%871)/871*h;c.fillRect(x,y,1+i%2,1+i%2);}
  }
  if(!p[11]||!p[12]){c.restore();return;}
+ if(kind==='robot'){paintPremiumRobot(c,p,upper,t);c.restore();return;}
  const sw=Math.max(16,Math.hypot(p[11].x-p[12].x,p[11].y-p[12].y));
  const center=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
  const top=center(p[11],p[12]),base=p[23]&&p[24]?center(p[23],p[24]):{x:top.x,y:top.y+sw*.82};
@@ -247,7 +370,7 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
  }
  function stop(){
   token++;busy=false;retryPreview=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;newPoints=null;smooth={};lastSeen=-Infinity;lastVideo=-1;probeAt=-Infinity;exposure=1;
-  setReal(false);real.disabled=true;lastArt=null;start.textContent='روشن‌کردن دوربین';start.disabled=false;setBadge('پیش‌نمایش نمایشی');snapshotClean();
+  setReal(false);real.disabled=true;lastArt=null;start.textContent='روشن‌کردن دوربین و نمایش تصویر';start.disabled=false;setBadge('پیش‌نمایش نمایشی');snapshotClean();
  }
  async function makeTracker(){
   const root=new URL(ASSETS.root,location.href);
@@ -277,7 +400,7 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
    video.defaultMuted=true;video.muted=true;video.playsInline=true;video.autoplay=true;if(!retry)video.srcObject=stream;
    await video.play();if(ticket!==token)return;
    step='model';setStatus('در حال آماده‌کردن تشخیص حرکت…');await load();if(ticket!==token)return;
-   retryPreview=false;start.textContent='خاموش‌کردن دوربین';real.disabled=false;setStatus('دوربین روشن است. تصویر واقعی تا وقتی خودت آن را روشن نکنی پنهان می‌ماند.');setBadge('دنبال بدن…');
+   retryPreview=false;start.textContent='خاموش‌کردن دوربین';real.disabled=false;busy=false;setReal(true);setStatus('دوربین روشن است؛ تصویر واقعی روی همین صفحه دیده می‌شود. هیچ عکسی گرفته نشده.');setBadge('دنبال بدن…');
   }catch(e){
    if(ticket!==token)return;
    if(step==='preview'&&!retry&&e.name==='NotAllowedError'){retryPreview=true;start.textContent='نمایش دوربین';setStatus('برای شروع تصویر یک‌بار دیگر روی دکمه بزن.');}
@@ -307,9 +430,9 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
   if(!landmarks){newPoints=null;return;}
   const s=Math.min(w/video.videoWidth,h/video.videoHeight),vw=video.videoWidth*s,vh=video.videoHeight*s;
   const out={};
-  for(const id of [0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32]){
+  for(const id of [0,7,8,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32]){
    const p=landmarks[id];if(!p||!(p.visibility>=(id>=25?.50:.56))||('presence'in p&&!(p.presence>=.5))||!(p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1))continue;
-   out[id]={x:(w-vw)/2+(1-p.x)*vw,y:(h-vh)/2+p.y*vh};
+   out[id]={x:(w-vw)/2+(1-p.x)*vw,y:(h-vh)/2+p.y*vh,z:Number.isFinite(p.z)?p.z*vw:0};
   }
   if(out[11]&&out[12]){newPoints=out;lastSeen=now;}else newPoints=null;
  }
@@ -323,7 +446,7 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
   if(live){
    for(const k of Object.keys(smooth))if(!newPoints[k])delete smooth[k];
    for(const [k,p] of Object.entries(newPoints)){
-    const o=smooth[k];smooth[k]=o?{x:o.x+(p.x-o.x)*.50,y:o.y+(p.y-o.y)*.50}:p;
+    const o=smooth[k];smooth[k]=o?{x:o.x+(p.x-o.x)*.50,y:o.y+(p.y-o.y)*.50,z:(o.z||0)+(p.z-(o.z||0))*.28}:p;
    }art=smooth;
   } else{smooth={};art=preferReal?{}:demoMirror(w,h,reduced?0:t);}
   lastArt=art;lastArtAt=reduced?0:t;
