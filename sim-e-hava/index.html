@@ -130,11 +130,18 @@
 .screen:fullscreen #stageInstrumentButtons button,.screen.expanded #stageInstrumentButtons button{min-height:44px}
 .screen:fullscreen #stageInstrumentButtons button svg,.screen.expanded #stageInstrumentButtons button svg{width:24px;height:24px}
 @media(max-width:460px){.screen:fullscreen #stageInstrumentButtons,.screen.expanded #stageInstrumentButtons{width:min(298px,calc(100% - 18px));gap:3px}}
+
+.screen:fullscreen #stageInstrumentButtons .instrument-icon,.screen.expanded #stageInstrumentButtons .instrument-icon{overflow:visible}
+.screen:fullscreen #stageInstrumentButtons .instrument-icon[data-aiming=true]::before,.screen.expanded #stageInstrumentButtons .instrument-icon[data-aiming=true]::before{
+ content:attr(aria-label);position:absolute;z-index:2;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+ padding:5px 8px;border:1px solid #ffe6aa;border-radius:8px;background:#1a2821;color:#fff4d6;font-size:13px;font-weight:bold;line-height:1.35;
+}
+.screen:fullscreen #stageInstrumentButtons .instrument-icon[data-aiming=true]::after,.screen.expanded #stageInstrumentButtons .instrument-icon[data-aiming=true]::after{inset:auto 2px 2px;height:4px;border-radius:3px}
 .mirror-entry{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px;width:fit-content;max-width:100%;margin:12px 0 16px;padding:8px 14px;min-height:44px;background:#28213a;color:#fff4ea;border:1px solid #ba90e3;border-radius:12px;text-decoration:none}.mirror-entry span{font-size:.72rem;border:1px solid #aa85cf;border-radius:20px;padding:3px 7px}.mirror-entry small{color:#ead9fb}.mirror-entry:hover strong{text-decoration:underline}.mirror-entry:focus-visible{outline:2px solid #fff3fe;outline-offset:3px}</style>
 </head>
 <body><main>
 <header><div class="eyebrow">ساز مجازی · بدون ضبط تصویر</div><h1 class="air-title" dir="ltr" lang="en">Air Strings<svg class="air-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M5 10c6 0 7 11 13 11 4 0 4-5 9-5M5 16c5 0 6 8 11 8 5 0 6-14 11-14M5 23c6 0 8-11 13-11 4 0 5 7 9 7"/></svg></h1><p>با لمس صفحه یا حرکت دست جلوی دوربین سیم بساز و ساز بزن.</p></header>
-<a class="mirror-entry" href="./mirror.html?release=25"><span>تجربهٔ کارتونی</span><strong>✦ آینهٔ جادویی</strong><small>شخصیتت را انتخاب کن و تکان بخور</small></a><div class="layout"><section><div class="screen" id="screen">
+<a class="mirror-entry" href="./mirror.html?release=26"><span>تجربهٔ کارتونی</span><strong>✦ آینهٔ جادویی</strong><small>شخصیتت را انتخاب کن و تکان بخور</small></a><div class="layout"><section><div class="screen" id="screen">
 <video id="video" autoplay playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback></video><div class="grid"></div><canvas id="canvas" tabindex="0" aria-label="صفحهٔ سیم. در حالت ماوس برای رسم یک نقطه را بگیر و به نقطهٔ دیگری بکش. برای نواختن با صفحه‌کلید، فاصله را بزن."></canvas>
 <div class="hud"><span class="badge" id="handsA" hidden>دست ۱: نامشخص</span><span class="badge" id="handsB" hidden>دست ۲: نامشخص</span><span class="badge" id="stringCount">۰ سیم</span><span class="badge note" id="previewNote" title="نت سیم در حال رسم" hidden></span><span class="badge note" id="note">—</span></div>
 <button type="button" class="stage-delete" id="deleteSelected" aria-keyshortcuts="Delete" hidden><span class="fill" aria-hidden="true"></span><strong id="deleteLabel">حذف انتخاب‌شده‌ها</strong><small>لمس، کلید Delete یا مکث اشاره</small></button>
@@ -741,8 +748,8 @@ function deleteDwell(d,hands,rect,now,enabled){
  if(d.progress<1)return false;
  resetDeleteDwell(d,true);return true;
 }
-const TARGET_DWELL=700;
-function targetDwell(aim,hands,targets,now,enabled){
+const TARGET_DWELL=700,FULLSCREEN_DWELL=2000;
+function targetDwell(aim,hands,targets,now,enabled,dwell=TARGET_DWELL){
  const hand=enabled&&hands.length===1&&hands[0].indexReliable&&!hands[0].pinch&&!hands[0].fist&&hands[0].index&&
   Number.isFinite(hands[0].index.x)&&Number.isFinite(hands[0].index.y)?hands[0]:null;
  if(!hand){aim.active=null;return null;}
@@ -753,12 +760,12 @@ function targetDwell(aim,hands,targets,now,enabled){
  }
  const current=aim.active&&targets.find(t=>t.id===aim.active.id);
  const exact=targets.find(t=>inside(hand.index,t.rect));
- const target=current&&inside(hand.index,current.rect,5)?current:exact;
+ const target=dwell===FULLSCREEN_DWELL&&exact&&exact.id!==current?.id?exact:current&&inside(hand.index,current.rect,5)?current:exact;
  if(!target){aim.active=null;return null;}
  if(!aim.active||aim.active.id!==target.id||aim.active.hand!==hand.id||now-aim.active.last>240)
   aim.active={id:target.id,hand:hand.id,since:now,last:now,progress:0};
  aim.active.last=now;
- aim.active.progress=clamp((now-aim.active.since)/TARGET_DWELL,0,1);
+ aim.active.progress=clamp((now-aim.active.since)/dwell,0,1);
  if(aim.active.progress<1)return null;
  aim.active=null;aim.latched=target.id;return target.id;
 }
@@ -1143,7 +1150,7 @@ function handpanSample(rate,hz,force,position){
    }).filter(t=>t.rect.bottom-t.rect.top>=18);
   }
   const pointing=(!chooser.hidden||fullStage())?next.filter(h=>h.extended||h.almostExtended):next;
-  const picked=targetDwell(aim,pointing,targets,now,enabled);
+  const picked=targetDwell(aim,pointing,targets,now,enabled,chooser.hidden&&fullStage()?FULLSCREEN_DWELL:TARGET_DWELL);
   paintAim();
   if(picked){setInstrument(picked);if(!chooser.hidden)setChooser(false);}
   return Boolean(picked||aim.active||aim.latched&&next.length===1&&targets.some(t=>t.id===aim.latched&&next[0].index&&inside(next[0].index,t.rect,7)));
@@ -1188,7 +1195,9 @@ function handpanSample(rate,hz,force,position){
  }
  by('openChooser').onclick=()=>setChooser(true,true);
  by('closeChooser').onclick=()=>setChooser(false,true);
+ for(const button of stageInstruments)button.removeAttribute('title');
  for(const button of instrumentButtons)button.onclick=()=>{
+  if(stageInstruments.includes(button)&&fullStage()){aim.active=null;aim.latched=button.dataset.inst;paintAim();}
   setInstrument(button.dataset.inst);
   if(!chooser.hidden)setChooser(false,true);
  };
@@ -1711,4 +1720,4 @@ function posePoints(points,w,h,vw,vh){
  window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(frame);ac?.close().catch(()=>{});},{once:true});
 })();
 </script>
-<script defer src="./offline-button-v25.js"></script></body></html>
+<script defer src="./offline-button-v26.js"></script></body></html>
