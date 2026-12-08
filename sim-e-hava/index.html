@@ -125,11 +125,16 @@
 .material-swatch[data-material=metal]::before{background:linear-gradient(#344765,#a6d7f0 32%,#effaff 46%,#74a4d5 60%,#324766)}
 .badge[data-material=thread]{border-color:#fba08e;color:#ffe0c5}
 .badge[data-material=metal]{border-color:#a8d7fb;color:#d9efff}
+
+.screen:fullscreen #stageInstrumentButtons,.screen.expanded #stageInstrumentButtons{top:auto;bottom:var(--inst-bottom,58px);left:50%;transform:translateX(-50%);width:min(330px,calc(100% - 24px));max-height:none;overflow:visible;grid-template-columns:repeat(5,minmax(43px,1fr));gap:4px;padding:4px}
+.screen:fullscreen #stageInstrumentButtons button,.screen.expanded #stageInstrumentButtons button{min-height:44px}
+.screen:fullscreen #stageInstrumentButtons button svg,.screen.expanded #stageInstrumentButtons button svg{width:24px;height:24px}
+@media(max-width:460px){.screen:fullscreen #stageInstrumentButtons,.screen.expanded #stageInstrumentButtons{width:min(298px,calc(100% - 18px));gap:3px}}
 .mirror-entry{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px;width:fit-content;max-width:100%;margin:12px 0 16px;padding:8px 14px;min-height:44px;background:#28213a;color:#fff4ea;border:1px solid #ba90e3;border-radius:12px;text-decoration:none}.mirror-entry span{font-size:.72rem;border:1px solid #aa85cf;border-radius:20px;padding:3px 7px}.mirror-entry small{color:#ead9fb}.mirror-entry:hover strong{text-decoration:underline}.mirror-entry:focus-visible{outline:2px solid #fff3fe;outline-offset:3px}</style>
 </head>
 <body><main>
 <header><div class="eyebrow">ساز مجازی · بدون ضبط تصویر</div><h1 class="air-title" dir="ltr" lang="en">Air Strings<svg class="air-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M5 10c6 0 7 11 13 11 4 0 4-5 9-5M5 16c5 0 6 8 11 8 5 0 6-14 11-14M5 23c6 0 8-11 13-11 4 0 5 7 9 7"/></svg></h1><p>با لمس صفحه یا حرکت دست جلوی دوربین سیم بساز و ساز بزن.</p></header>
-<a class="mirror-entry" href="./mirror.html?release=23"><span>تجربهٔ کارتونی</span><strong>✦ آینهٔ جادویی</strong><small>شخصیتت را انتخاب کن و تکان بخور</small></a><div class="layout"><section><div class="screen" id="screen">
+<a class="mirror-entry" href="./mirror.html?release=25"><span>تجربهٔ کارتونی</span><strong>✦ آینهٔ جادویی</strong><small>شخصیتت را انتخاب کن و تکان بخور</small></a><div class="layout"><section><div class="screen" id="screen">
 <video id="video" autoplay playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback></video><div class="grid"></div><canvas id="canvas" tabindex="0" aria-label="صفحهٔ سیم. در حالت ماوس برای رسم یک نقطه را بگیر و به نقطهٔ دیگری بکش. برای نواختن با صفحه‌کلید، فاصله را بزن."></canvas>
 <div class="hud"><span class="badge" id="handsA" hidden>دست ۱: نامشخص</span><span class="badge" id="handsB" hidden>دست ۲: نامشخص</span><span class="badge" id="stringCount">۰ سیم</span><span class="badge note" id="previewNote" title="نت سیم در حال رسم" hidden></span><span class="badge note" id="note">—</span></div>
 <button type="button" class="stage-delete" id="deleteSelected" aria-keyshortcuts="Delete" hidden><span class="fill" aria-hidden="true"></span><strong id="deleteLabel">حذف انتخاب‌شده‌ها</strong><small>لمس، کلید Delete یا مکث اشاره</small></button>
@@ -173,7 +178,7 @@
 <button type="button" class="kiosk-mode" id="kioskMode" aria-pressed="false">حالت نمایشگاهی</button><p id="cameraMsg" role="status">دوربین خاموش است؛ ماوس آماده است.</p>
 <ol><li><strong>با لمس صفحه:</strong> یک انگشت را روی صفحه بکش و رها کن، یا دو انگشت را روی صفحه بگذار، باز کن و یکی را بردار. روی سیم بزن تا صدا بدهد.</li><li><strong>با دوربین:</strong> شست و اشارهٔ هر دو دست را ببند، دست‌ها را باز کن و برای ثابت شدن سیم، انگشت‌ها را رها کن.</li><li><strong>بنواز:</strong> نوک اشاره را از روی سیم‌ها رد کن.</li><li><strong>انتخاب:</strong> اشاره را کمی به دوربین نزدیک و بعد دور کن؛ یا روی سیم لحظه‌ای ثابت بمان. سیم حلقه‌دار و بی‌صدا می‌شود. برای برگرداندن صدا، اشاره را دور کن، برگرد و کمی بیشتر روی همان سیم مکث کن.</li><li><strong>حذف:</strong> بعد از انتخاب، روی «حذف انتخاب‌شده‌ها» بزن، اشاره را روی دکمه نگه دار، یا کلید Delete را بزن.</li></ol>
 <div class="instrument-choice"><button type="button" id="openChooser">انتخاب ساز روی صحنه</button><label class="material-control">جنس سیم بعدی <select id="material" aria-describedby="materialExample"><option value="alternate">یکی‌درمیان</option><option value="thread">نخی</option><option value="metal">فلزی</option></select><span class="material-swatch" id="materialExample" data-material="thread">بعدی: نخی</span></label><div class="instrument-title">سازِ سیم‌های بعدی</div><div id="instrumentButtons" class="instrument-bank" role="group" aria-label="سازِ سیم‌های بعدی"><button type="button" class="instrument-icon" data-inst="guitar" aria-label="گیتار" title="گیتار" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 21 7 11 17m7-13 2-2 2 2-2 2M8 11c-2-2-4-.7-5 1-2 3-.8 6 1.5 8s5.2 2.4 7.6.1c1.7-1.6 1.6-3.5-.3-5.3"/><circle cx="8.5" cy="15.5" r="1.5"/></svg><span>گیتار</span></button><button type="button" class="instrument-icon" data-inst="piano" aria-label="پیانو" title="پیانو" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6m4.5-6v6M7.5 5v8M12 5v8m4.5-8v8"/></svg><span>پیانو</span></button><button type="button" class="instrument-icon" data-inst="harp" aria-label="چنگ" title="چنگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M6 17c0-6 1-11 5-13 3-1.5 5-.5 7 1.7M7 17l11-11v11m-3-7v7m-3-4v4"/></svg><span>چنگ</span></button><button type="button" class="instrument-icon" data-inst="organ" aria-label="ارگ" title="ارگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M3 11h18M7 11v7m3-7v7m4-7v7m3-7v7M7 8h3m5 0h2m-11 10v2m13-2v2"/></svg><span>ارگ</span></button><button type="button" class="instrument-icon" data-inst="handpan" aria-label="هنگ‌درام" title="هنگ‌درام" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c1-5 4-8 9-8s8 3 9 8c0 3-4 5-9 5s-9-2-9-5Z"/><path d="M3 14c3 2 6 2 9 2s6 0 9-2"/><ellipse cx="12" cy="10" rx="2.6" ry="1.1"/><path d="M7 12.5h1.8m6.4 0H17"/></svg><span>هنگ‌درام</span></button></div></div><div class="volume-row"><label for="volume">بلندی صدا</label><input id="volume" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue" for="volume">۸۰٪</output></div><div class="instrument-row"><label for="profile">کیفیت دوربین</label><select id="profile"><option value="lite">سبک</option><option value="hd">استاندارد</option></select></div><div class="instrument-row"><label for="players">حالت رسم</label><select id="players"><option value="solo">یک نفر</option><option value="coop">دو نفر، یک سیم</option></select></div><div class="instrument-row"><label for="palette">رنگ سیم‌ها</label><select id="palette"><option value="neutral">فلزی روشن</option><option value="mint">سبز روشن</option><option value="gold">کهربایی</option><option value="ice">آبی روشن</option></select></div><div class="buttons"><button type="button" id="look" aria-pressed="false">دوربین: طبیعی</button></div>
-<label class="low-motion-choice"><input type="checkbox" id="lowMotion" aria-describedby="lowMotionNote"> کنترل کم‌حرکت</label><p class="low-motion-note" id="lowMotionNote">با دوربین، اشاره را روی سیم یا ساز نگه دار تا نوار کامل شود. برای عمل بعد، اول از هدف بیرون برو.</p><div class="buttons"><button type="button" id="poseToggle" aria-pressed="false">حالت بدن: خاموش</button></div><p id="poseStatus" role="status" hidden></p><details class="camera-details"><summary>جزئیات دوربین</summary><span id="resolution" title="وضوح ورودی واقعی دوربین" dir="ltr" hidden></span><span id="fps" title="نرخ تقریبی تحلیل دست، نه نرخ ضبط" dir="ltr" hidden></span></details>
+<label class="low-motion-choice"><input type="checkbox" id="lowMotion" aria-describedby="lowMotionNote"> کنترل کم‌حرکت</label><p class="low-motion-note" id="lowMotionNote">با دوربین، اشاره را روی سیم یا ساز نگه دار تا نوار کامل شود. برای عمل بعد، اول از هدف بیرون برو.</p><div class="buttons"><button type="button" id="poseToggle" aria-pressed="false">حالت بدن: خاموش</button></div><p id="poseStatus" role="status" hidden></p><details class="camera-details"><summary>جزئیات دوربین</summary><span id="resolution" title="وضوح ورودی واقعی دوربین" dir="ltr" hidden></span><span id="fps" title="نرخ تقریبی تحلیل دست، نه نرخ ضبط" dir="ltr" hidden></span><span id="trackSignal" hidden>ردگیری دست: نامشخص</span></details>
 </aside></div>
 <footer>تصویر فقط در مرورگر پردازش می‌شود؛ برنامه فیلم را ارسال یا ذخیره نمی‌کند. برای دانلود مدل تشخیص دست، حالت دوربین به اینترنت نیاز دارد. حالت ماوس آفلاین کار می‌کند. فاصله از روی تصویر سنجیده می‌شود، نه بر حسب سانتی‌متر. <a class="air-signature air-page-credit" href="https://github.com/heydari9823" target="_blank" rel="noopener noreferrer" aria-label="پروژهٔ حسین حیدری در گیت‌هاب"><svg class="air-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M5 10c6 0 7 11 13 11 4 0 4-5 9-5M5 16c5 0 6 8 11 8 5 0 6-14 11-14M5 23c6 0 8-11 13-11 4 0 5 7 9 7"/></svg><span>پروژهٔ حسین حیدری</span></a> <a href="./MediaPipe-NOTICE.txt">دربارهٔ مدل دست</a> · <a href="./Audio-NOTICE.txt">منبع صداها</a> · <a href="./Pose-NOTICE.txt">دربارهٔ مدل بدن</a><div style="margin-top:10px"><button type="button" id="keepOffline" hidden>ذخیره برای آفلاین</button> <span id="offlineState" role="status"></span></div></footer>
 </main>
@@ -183,6 +188,20 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 const ordered=(a,b)=>a.x<=b.x?{a,b}:{a:b,b:a};
+function bendPixels(s){return (Number.isFinite(s.bendRatio)?s.bendRatio:0)*distance(s.a,s.b);}
+function bowedPoint(s,t){
+ const p=mix(s.a,s.b,t),l=distance(s.a,s.b)||1,off=4*bendPixels(s)*t*(1-t);
+ return {x:p.x-(s.b.y-s.a.y)*off/l,y:p.y+(s.b.x-s.a.x)*off/l};
+}
+function pairBend(draw,hands,initialize=false){
+ if(initialize){draw.bendBase=null;draw.bendRatio=0;}
+ if(hands.length!==2||hands.some(h=>!h?.visualDepth?.current||!(h.visualDepth.value>0)))return draw.bendRatio??0;
+ const depth=Math.log(Math.sqrt(hands[0].visualDepth.value*hands[1].visualDepth.value));
+ if(!Number.isFinite(draw.bendBase)){draw.bendBase=depth;return draw.bendRatio??0;}
+ const v=depth-draw.bendBase,peak=clamp(-Math.sign(v)*Math.max(0,Math.abs(v)-.042)*.24,-.17,.17);
+ draw.bendRatio=(draw.bendRatio||0)+.33*(peak-(draw.bendRatio||0));
+ return draw.bendRatio;
+}
 function geometry(p,s){
  const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y, l=Math.hypot(dx,dy)||1;
  return {side:(dx*(p.y-s.a.y)-dy*(p.x-s.a.x))/l, t:((p.x-s.a.x)*dx+(p.y-s.a.y)*dy)/(l*l)};
@@ -190,7 +209,24 @@ function geometry(p,s){
 function pluckCross(previous,next,string,elapsed=35){
  if(!previous||!next)return null;
  const a=geometry(previous,string),b=geometry(next,string);
- const normal=b.side-a.side;
+ const normal=b.side-a.side, bend=bendPixels(string);
+ if(bend){
+  const dt=b.t-a.t;
+  const signed=u=>{
+   const t=a.t+dt*u;
+   return a.side+normal*u-4*bend*t*(1-t);
+  };
+  // Solve the analytic curved crossing; keep the earliest valid sign change.
+  const A=4*bend*dt*dt,B=normal-4*bend*dt*(1-2*a.t),C=signed(0);
+  const D=B*B-4*A*C;
+  const roots=Math.abs(A)<1e-8?(Math.abs(B)>1e-8?[-C/B]:[]):(D>1e-10?[(-B-Math.sqrt(D))/(2*A),(-B+Math.sqrt(D))/(2*A)]:[]);
+  for(const u of roots.sort((a,b)=>a-b)){
+   const t=a.t+dt*u, approach=B+2*A*u;
+   if(u<=1e-7||u>1+1e-8||t<0||t>1||Math.abs(approach)<2.65)continue;
+   return {t,u:Math.min(u,1),force:strikeForce(Math.abs(approach),elapsed),direction:Math.sign(approach)};
+  }
+  return null;
+ }
  if(Math.abs(normal)<2.65)return null;
  // Half-open intersection: arriving exactly on a string counts once;
  // departing from it does not count again. No proximity-only plucks.
@@ -211,6 +247,12 @@ function orderedCrossings(previous,next,strings,eligible=()=>true,elapsed=35){
   if(hit)hits.push({string,...hit});
  }
  return hits.sort((a,b)=>a.u-b.u||a.string.id-b.string.id);
+}
+function recoverHandTrack(point,old,used,width){
+ const max=Math.max(49,Math.min(width*.17,point.palmSize*.85+38));
+ const ranks=old.map((prior,i)=>[used.has(i)?Infinity:distance(point.wrist,prior.wrist),i]).sort((a,b)=>a[0]-b[0]);
+ if(!ranks[0]||ranks[0][0]>=max||ranks[1]&&ranks[1][0]-ranks[0][0]<Math.max(4,point.palmSize*.11))return -1;
+ return ranks[0][1];
 }
 function strumMotion(prior,nowPoint,time,wide,tall){
  if(!prior||!prior.canStrum||!nowPoint.canStrum||!prior.indexReliable||!nowPoint.indexReliable)return null;
@@ -307,7 +349,7 @@ function updateCoop(s,hands,now,w,h,cfg) {
   s.excluded=new Set(hands.filter(x=>!s.ids.includes(x.id)).map(x=>x.id));
   s.origin=pair.map(x=>at(x));
   s.prev=s.origin;s.prevAt=now;
-  s.preview=null;s.missing=null;s.openSince=null;s.depthWidth=pairedWidth(null,pair);
+  s.preview=null;s.missing=null;s.openSince=null;s.depthWidth=pairedWidth(null,pair);pairBend(s,pair,true);
   return null;
  }
  const current=s.ids.map(id=>hands.find(x=>x.id===id));
@@ -350,7 +392,7 @@ function updateCoop(s,hands,now,w,h,cfg) {
  const outward=sa.x-a.x>=margin&&b.x-sb.x>=margin;
  if(outward&&b.x-a.x>=min&&span(a,b)>=span(sa,sb)+min*.6){
   const clip=p=>({x:Math.min(left.right,Math.max(left.left,p.x)),y:Math.min(left.bottom,Math.max(left.top,p.y))});
-  s.preview={a:clip(a),b:clip(b),thickness:s.depthWidth};
+  s.preview={a:clip(a),b:clip(b),thickness:s.depthWidth,bendRatio:pairBend(s,current)};
  }
  s.prev=[a,b];s.prevAt=now;
  return null;
@@ -385,7 +427,7 @@ function addString(state,s,wide,tall=wide){
  const id=state.nextId++,instrument=state.instrument||'guitar';
  const pitch=lengthPitch(distance(s.a,s.b),wide,instrument);
  const thickness=clamp(Number.isFinite(s.thickness)?s.thickness:DEPTH_WIDTH_DEFAULT,DEPTH_WIDTH_MIN,DEPTH_WIDTH_MAX);
- const item={id,a:s.a,b:s.b,...pitch,instrument,thickness,material:stringMaterial(state.material,id),color:state.newColor||MATERIAL_COLORS[stringMaterial(state.material,id)],flash:null,lastPluck:-Infinity};
+ const item={id,a:s.a,b:s.b,...pitch,instrument,thickness,bendRatio:clamp(s.bendRatio??0,-.17,.17),material:stringMaterial(state.material,id),color:state.newColor||MATERIAL_COLORS[stringMaterial(state.material,id)],flash:null,lastPluck:-Infinity};
  state.strings.push(item);
  return item;
 }
@@ -394,10 +436,11 @@ function seam(state,hands,wide,tall=wide){
  const both=hands.length===2&&hands.every(h=>h.pinch);
  const start=Math.min(105,wide*.22), min=Math.min(77,wide*.21);
  if(both){
-  if(!state.draw&&span<=start){state.draw=true;state.preview=null;state.depthWidth=pairedWidth(null,hands);}
+  if(!state.draw&&span<=start){state.draw=true;state.preview=null;state.depthWidth=pairedWidth(null,hands);pairBend(state,hands,true);}
   if(state.draw){
    state.depthWidth=pairedWidth(state.depthWidth,hands);
-   if(span>=min)state.preview={...ordered(hands[0].pin,hands[1].pin),thickness:state.depthWidth};
+   const bendRatio=pairBend(state,hands);
+   if(span>=min)state.preview={...ordered(hands[0].pin,hands[1].pin),thickness:state.depthWidth,bendRatio};
   }
  } else if(state.draw){
   if(state.preview){addString(state,state.preview,wide,tall);state.changed=true;}
@@ -481,7 +524,7 @@ function cameraDrawing(state,hands,wide,tall,now,config,videoBounds){
    if(!visible.has(id)&&t?.edge&&now-t.seen<=config.lost&&now-t.edgeAt<=config.lost+65){changed=true;return t.edge;}
    return t?.point;
   });
-  if(changed&&projected.length===2&&projected.every(Boolean)&&distance(...projected)>=25)state.preview={...ordered(...projected),thickness:state.depthWidth??DEPTH_WIDTH_DEFAULT};
+  if(changed&&projected.length===2&&projected.every(Boolean)&&distance(...projected)>=25)state.preview={...ordered(...projected),thickness:state.depthWidth??DEPTH_WIDTH_DEFAULT,bendRatio:state.preview?.bendRatio??state.bendRatio??0};
   if(now-state.missingSince>=config.lost){
    if(state.preview){addString(state,state.preview,wide,tall);state.changed=true;}
    state.draw=false;state.preview=null;state.depthWidth=null;state.unpinchSince=null;state.edgeTrail=null;state.drawIds=null;
@@ -658,7 +701,16 @@ function beginPreview(video,stream,assign){
 }
 const SELECT_DWELL=650,RELEASE_DWELL=1300;
 function stringContact(p,s){
- const g=geometry(p,s),t=clamp(g.t,0,1),point=mix(s.a,s.b,t);
+ const g=geometry(p,s),k=bendPixels(s),l=distance(s.a,s.b)||1;
+ let t=clamp(g.t,0,1);
+ if(k)for(let i=0;i<4;i++){
+  const y=4*k*t*(1-t),dy=4*k*(1-2*t);
+  const first=(t-g.t)*l*l+(y-g.side)*dy;
+  const second=l*l+dy*dy-8*k*(y-g.side);
+  if(second<=0)break;
+  t=clamp(t-first/second,0,1);
+ }
+ const point=bowedPoint(s,t);
  return {item:s,point,t,dist:distance(p,point)};
 }
 function nearestString(p,strings,radius){
@@ -896,6 +948,7 @@ function handpanSample(rate,hz,force,position){
  const palettes={neutral:STRING_WHITE,mint:'#aaf6d1',gold:'#ffd58f',ice:'#a9ddff'};
  let lineColor=palettes.neutral,lastDeleteCount=0;
  const openPalm={hand:null};const chooser=by('airChooser');
+ let trackCache=[];
  let instrument='guitar',cameraLook='natural',nextTrack=1,w=1,h=1,lastW=1,lastH=1,drawing=null,pointer=null,landmarker,stream,ac,master,volume=80,busy=false,previewRetry=false,frame=0,lastVideo=-1,tracks=[],lastFrame=0,activeVoices=0;
  const stageStatus=by('stageStatus'), full=by('full'), format=n=>new Intl.NumberFormat('fa-IR').format(n); 
  const detectorFrame=document.createElement('canvas'),detectorCanvas=detectorFrame.getContext('2d',{alpha:false});
@@ -959,7 +1012,7 @@ function handpanSample(rate,hz,force,position){
   if(drawing)drawing.start=scaled(drawing.start);
   if(touches.start)touches.start=scaled(touches.start);
   for(const [id,p] of touches.points)touches.points.set(id,scaled(p));
-  lastW=w;lastH=h;pointer=null;tracks=[];
+  lastW=w;lastH=h;pointer=null;tracks=[];trackCache=[];
  }
  new ResizeObserver(resize).observe(screen);resize();
  function canDelete(){return chooser.hidden&&deleteAllowed(state,gesture,coopOn,drawing,touches.points.size);}
@@ -1052,6 +1105,7 @@ function handpanSample(rate,hz,force,position){
  }
  const instrumentNames={piano:'پیانو',harp:'چنگ',guitar:'گیتار',organ:'ارگ',handpan:'هنگ‌درام'};
  const instrumentButtons=[...document.querySelectorAll('button[data-inst]')];
+ const fullStage=()=>document.fullscreenElement===screen||screen.classList.contains('expanded');
  const stageBank=by('stageInstrumentButtons'),stageInstruments=[...stageBank.querySelectorAll('button')],chooserBank=by('chooserBank'),chooserInstruments=[...chooserBank.querySelectorAll('button')],aimRing=by('aimRing');
  let lastAimUI=null;
  function paintAim(){
@@ -1064,15 +1118,15 @@ function handpanSample(rate,hz,force,position){
   lastAimUI=aim.active?.id??null;
  }
  function positionAimBank(){
-  if(!stream||!video.videoWidth){for(const key of ['--aim-x','--aim-y','--aim-height','--chooser-bottom'])screen.style.removeProperty(key);return;}
+  if(!stream||!video.videoWidth){for(const key of ['--aim-x','--aim-y','--aim-height','--chooser-bottom','--inst-bottom'])screen.style.removeProperty(key);return;}
   const b=frameBounds();
   const top=Math.max(7,b.top+4),bottom=Math.min(h-6,b.bottom-4);
-  const props={'--aim-x':Math.max(7,b.left+5)+'px','--aim-y':top+'px','--aim-height':Math.max(50,bottom-top)+'px','--chooser-bottom':Math.max(57,h-b.bottom+9)+'px'};
+  const props={'--aim-x':Math.max(7,b.left+5)+'px','--aim-y':top+'px','--aim-height':Math.max(50,bottom-top)+'px','--chooser-bottom':Math.max(57,h-b.bottom+9)+'px','--inst-bottom':Math.max(58,h-b.bottom+7)+'px'};
   for(const [k,v] of Object.entries(props))if(screen.style.getPropertyValue(k)!==v)screen.style.setProperty(k,v);
  }
  function showAimRing(next){
   const one=next.length===1?next[0]:null;
-  const tip=one?.indexReliable&&!one.pinch&&!one.fist&&one.index&&((!chooser.hidden||lowMotion)&&!state.draw||del.id===one.id||gesture.point?.handId===one.id)?one.index:null;
+  const tip=one?.indexReliable&&!one.pinch&&!one.fist&&one.index&&((!chooser.hidden||lowMotion||fullStage())&&!state.draw||del.id===one.id||gesture.point?.handId===one.id)?one.index:null;
   if(!tip){if(!aimRing.hidden)aimRing.hidden=true;return;}
   aimRing.style.left=tip.x+'px';aimRing.style.top=tip.y+'px';
   if(aimRing.hidden)aimRing.hidden=false;
@@ -1088,7 +1142,8 @@ function handpanSample(rate,hz,force,position){
     return {id:button.dataset.inst,rect:{left:r.left-base.left,right:r.right-base.left,top:top-base.top,bottom:bottom-base.top}};
    }).filter(t=>t.rect.bottom-t.rect.top>=18);
   }
-  const picked=targetDwell(aim,chooser.hidden?next:next.filter(h=>h.extended||h.almostExtended),targets,now,enabled);
+  const pointing=(!chooser.hidden||fullStage())?next.filter(h=>h.extended||h.almostExtended):next;
+  const picked=targetDwell(aim,pointing,targets,now,enabled);
   paintAim();
   if(picked){setInstrument(picked);if(!chooser.hidden)setChooser(false);}
   return Boolean(picked||aim.active||aim.latched&&next.length===1&&targets.some(t=>t.id===aim.latched&&next[0].index&&inside(next[0].index,t.rect,7)));
@@ -1118,9 +1173,10 @@ function handpanSample(rate,hz,force,position){
  by('stageVolumeDown').onclick=()=>setVolume(volume-10);
  by('stageVolumeUp').onclick=()=>setVolume(volume+10);
  function setInstrument(value){
+  const previous=instrument;
   instrument=Object.prototype.hasOwnProperty.call(instrumentNames,value)?value:'guitar';state.instrument=instrument;
   for(const button of instrumentButtons)button.setAttribute('aria-pressed',String(button.dataset.inst===instrument));
-  void soundOn().catch(()=>{});
+  if(previous!==instrument&&ac?.state==='running'&&volume>0)play(null,.33,.52,true,{preview:true});
   message('سازِ سیم‌های بعدی: '+instrumentNames[instrument]+(['harp','organ','handpan'].includes(instrument)?' (مدل‌سازی‌شده)':''));
  }
  function setChooser(open,keyboard=false){
@@ -1150,6 +1206,7 @@ function handpanSample(rate,hz,force,position){
   full.setAttribute('aria-pressed',String(expanded));
   document.body.classList.toggle('stage-open',expanded);
   if(!expanded)setStagePane(null);
+  aim.active=null;aim.latched=null;paintAim();positionAimBank();
   requestAnimationFrame(resize);
  }
  async function exitStage(){
@@ -1215,7 +1272,7 @@ function handpanSample(rate,hz,force,position){
   const delay=clamp(impulse.delay??0,0,.020);
   if(string&&!test&&now-string.lastPluck<59)return;
   if(string){string.lastPluck=now;appendVibration(string,{time:now+delay*1000,pos,force,direction:impulse.direction??1});}
-  by('note').textContent=note;
+  if(!impulse.preview)by('note').textContent=note;
   if(!ac||ac.state!=='running'||activeVoices>=20)return;
   const take=chooseSample(kind,hz,force),src=ac.createBufferSource(), gain=ac.createGain(), color=ac.createBiquadFilter();
   if(take){
@@ -1232,7 +1289,10 @@ function handpanSample(rate,hz,force,position){
    if(string){const voices=sounding.get(string.id);voices?.delete(voice);if(voices&&!voices.size)sounding.delete(string.id);}
    activeVoices=Math.max(0,activeVoices-1);src.disconnect();color.disconnect();gain.disconnect();
   };
-  src.start(ac.currentTime+delay);
+  const onset=ac.currentTime+delay;
+  if(impulse.preview){gain.gain.value*=.32;gain.gain.setTargetAtTime(0,onset+.085,.042);}
+  src.start(onset);
+  if(impulse.preview)src.stop(onset+.24);
  }
  function position(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
  function capture(e){try{canvas.setPointerCapture?.(e.pointerId);}catch{}}
@@ -1387,9 +1447,9 @@ function posePoints(points,w,h,vw,vh){
   aim.active=null;aim.latched=null;paintAim();
   invalidatePose();if(poseOn)poseMessage('برای تشخیص بدن، دوربین را روشن کن.');
   if(!chooser.hidden)setChooser(false);
-  stream?.getTracks().forEach(t=>t.stop());stream=null;previewRetry=false;video.srcObject=null;tracks=[];lastVideo=-1;positionAimBank();showAimRing([]);
+  stream?.getTracks().forEach(t=>t.stop());stream=null;previewRetry=false;video.srcObject=null;tracks=[];trackCache=[];lastVideo=-1;positionAimBank();showAimRing([]);
   drawing=null;state.draw=false;state.preview=null;state.depthWidth=null;coopState={};screen.classList.remove('live');
-  by('resolution').hidden=true;fpsLabel.hidden=true;handBadges.forEach(b=>b.hidden=true);camera.textContent='روشن‌کردن دوربین';setHint();
+  by('resolution').hidden=true;by('trackSignal').hidden=true;fpsLabel.hidden=true;handBadges.forEach(b=>b.hidden=true);camera.textContent='روشن‌کردن دوربین';setHint();
  }
  by('profile').onchange=e=>{
   profile=e.target.value==='hd'?'hd':'lite';
@@ -1486,7 +1546,7 @@ function posePoints(points,w,h,vw,vh){
    wrist:dots[0], palm:mix(dots[0],dots[9],.64),palmSize:palm,
    depthSample:palmDepthSample(l,dots,Math.min(vw,vh),coopOn?'coop':'solo'),
    almostExtended:distance(index,dots[5])>distance(dots[6],dots[5])*1.34&&distance(index,dots[0])>distance(dots[6],dots[0])*1.015,
-   indexReliable:inside(l[8],{left:.012,right:.988,top:.012,bottom:.988}),
+   indexReliable:inside(l[8],{left:.006,right:.994,top:.006,bottom:.994})&&inside(l[6],{left:.004,right:.996,top:.004,bottom:.996}),
    pinReliable:inside(l[4],{left:-.02,right:1.02,top:-.02,bottom:1.02})&&inside(l[8],{left:-.02,right:1.02,top:-.02,bottom:1.02}),
    scale:(distance(dots[0],dots[5])+distance(dots[0],dots[9])+distance(dots[0],dots[17]))/(3*vw),
    depth:((l[8].z??0)-(l[5].z??0))*vw/palm};
@@ -1505,24 +1565,24 @@ function posePoints(points,w,h,vw,vh){
    currentFps=Math.max(1,Math.round(inferFrames*1000/(now-fpsFrom)));
    fpsLabel.textContent=currentFps+' FPS';fpsLabel.hidden=false;fpsFrom=now;inferFrames=0;
   }
-  const old=tracks;let next=result.landmarks.map(l=>hand(l,null));const used=new Set();
+  const visibleOld=new Set(tracks.map(h=>h.id));
+  const old=trackCache.filter(h=>now-h.seenAt<Math.min(190,cfg.step*3.6));let next=result.landmarks.map(l=>hand(l,null));const used=new Set();
   next=next.map((p,i)=>{
-   let idx=-1,best=Infinity;old.forEach((v,j)=>{if(!used.has(j)){const q=distance(p.wrist,v.wrist);if(q<best){idx=j;best=q;}}});
-   const prior=idx>=0&&best<Math.max(60,w*.17)?old[idx]:null;
+   const idx=recoverHandTrack(p,old,used,w),prior=idx>=0?old[idx]:null;
    if(prior)used.add(idx);
    const v=prior?hand(result.landmarks[i],prior):p;
    v.id=prior?.id??nextTrack++;
    v.fingerStatus=stableFingerCount(prior?.fingerStatus,fingerCount(result.landmarks[i]),now);
-   v.sampleAt=video.currentTime*1000;
+   v.sampleAt=video.currentTime*1000;v.seenAt=now;
    v.visualDepth=smoothPalmDepth(prior?.visualDepth,v.depthSample,now);
    v.canStrum=!v.fist&&!v.pinch&&(v.extended||(prior?.extended&&v.almostExtended));
-   v.stroke=strumMotion(prior,v,v.sampleAt,w,h);
+   v.stroke=prior&&visibleOld.has(prior.id)?strumMotion(prior,v,v.sampleAt,w,h):null;
    return v;
   });
   const was=state.draw;state.changed=false;
   const bothPinching=next.length===2&&next.every(p=>p.pinch);
   const screenTouch=touches.points.size>0||now<touchQuietUntil;
-  if(chooserGesture(openPalm,next,now,chooser.hidden&&!screenTouch&&!state.draw&&!drawing&&!coopOn))setChooser(true);
+  if(chooserGesture(openPalm,next,now,chooser.hidden&&!fullStage()&&!screenTouch&&!state.draw&&!drawing&&!coopOn))setChooser(true);
   if(!screenTouch&&chooser.hidden){
    if(coopOn){
     const made=updateCoop(coopState,next,now,w,h,cfg);
@@ -1534,7 +1594,7 @@ function posePoints(points,w,h,vw,vh){
   const strumming=next.filter(p=>p.stroke);
   const available=chooser.hidden&&!screenTouch&&!state.draw&&!state.changed&&!bothPinching&&!coopOn;
   const handlingDelete=handleDeleteCamera(next,now,available);
-  const handlingTarget=handleTargetAim(next,now,(!chooser.hidden||lowMotion)&&!screenTouch&&!state.draw&&!state.changed&&!bothPinching);
+  const handlingTarget=handleTargetAim(next,now,(!chooser.hidden||lowMotion||fullStage())&&!screenTouch&&!state.draw&&!state.changed&&!bothPinching);
   const action=gestureAction(gesture,next,state.strings,now,available&&!handlingDelete&&!handlingTarget,w,lowMotion);
   if(action?.type==='select'){
    if(action.selected)stopVoices(action.id);
@@ -1544,7 +1604,10 @@ function posePoints(points,w,h,vw,vh){
   if(chooser.hidden&&!handlingTarget&&!handlingDelete&&!screenTouch&&!state.draw&&!state.changed&&!bothPinching)for(const p of strumming)sweep(p.stroke.a,p.stroke.b,action?.type==='select'?action.id:null,p.stroke.elapsed);
   const actual=video.videoWidth+'×'+video.videoHeight,res=by('resolution');
   if(res.textContent!==actual)res.textContent=actual;
-  tracks=next;showAimRing(next);updateHandBadges(next);
+  const signal=by('trackSignal');signal.hidden=false;
+  const quality=next.length?next.every(h=>h.indexReliable&&h.pinReliable)?'ردگیری: '+format(next.length)+' دست واضح':'ردگیری: انگشت نزدیک لبه یا نامطمئن': 'ردگیری: فعلاً دست دیده نمی‌شود';
+  if(signal.textContent!==quality)signal.textContent=quality;
+  trackCache=[...next,...old.filter((h,i)=>!used.has(i)&&!next.some(v=>v.id===h.id))];tracks=next;showAimRing(next);updateHandBadges(next);
  }
  function line(a,b,color,width){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
  const strandCache=new WeakMap();
@@ -1584,10 +1647,10 @@ function posePoints(points,w,h,vw,vh){
     const core=new Path2D(),details=new Path2D(),sheen=new Path2D();
     const center=t=>{
      const span=Math.max(2.2,Math.min(17,length*.11));
-     const deflection=weights?span*Math.tanh(displacement(weights,t)/span):0;
+     const deflection=4*bendPixels(string)*t*(1-t)+(weights?span*Math.tanh(displacement(weights,t)/span):0);
      return {x:a.x+(b.x-a.x)*t+nx*deflection,y:a.y+(b.y-a.y)*t+ny*deflection};
     };
-    const steps=weights?(coarse?37:49):1;
+    const steps=weights?(coarse?37:49):string.bendRatio?26:1;
     core.moveTo(a.x,a.y);
     for(let i=1;i<=steps;i++){const p=center(i/steps);core.lineTo(p.x,p.y);}
     const pitch=thread?2.45:3.20;
@@ -1605,7 +1668,7 @@ function posePoints(points,w,h,vw,vh){
       sheen.lineTo(p.x-vx*edge*.20,p.y-vy*edge*.20);
      }
     }
-    const p=mix(a,b,.5),glint=!weights?ctx.createLinearGradient(p.x-nx*width*.50,p.y-ny*width*.50,p.x+nx*width*.50,p.y+ny*width*.50):null;
+    const p=mix(a,b,.5),glint=!weights&&!string.bendRatio?ctx.createLinearGradient(p.x-nx*width*.50,p.y-ny*width*.50,p.x+nx*width*.50,p.y+ny*width*.50):null;
     if(glint){
      glint.addColorStop(0,thread?'#713d3d':'#2e465d');
      glint.addColorStop(.28,ownColor);glint.addColorStop(.44,thread?'#ffe5c7':'#eff8fb');
@@ -1625,14 +1688,14 @@ function posePoints(points,w,h,vw,vh){
    ctx.globalAlpha=thread?.55:.72;stroke(geom.sheen,thread?'#ffe3bd':'#f1fbff',Math.max(.35,width*.17));
    ctx.restore();
    if(selected){
-    const p=mix(a,b,gesture.marks.get(string.id)??.50);
+    const p=bowedPoint(string,gesture.marks.get(string.id)??.50);
     ctx.beginPath();ctx.arc(p.x,p.y,8.5,0,Math.PI*2);ctx.strokeStyle='#fff0a9';ctx.lineWidth=1.8;ctx.stroke();
    }
   }
   if(gesture.point&&!state.draw){
    const pt=gesture.point, s=state.strings.find(x=>x.id===pt.id);
    if(s){
-    const x=geometry(pt.at,s).t, p=mix(s.a,s.b,clamp(x,0,1));
+    const p=stringContact(pt.at,s).point;
     const progress=clamp((now-pt.since)/pt.dwell,0,1);
     ctx.beginPath();ctx.arc(p.x,p.y,12,-Math.PI/2,progress*Math.PI*2-Math.PI/2);
     ctx.strokeStyle=lineColor;ctx.lineWidth=1.8;ctx.stroke();
@@ -1648,4 +1711,4 @@ function posePoints(points,w,h,vw,vh){
  window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(frame);ac?.close().catch(()=>{});},{once:true});
 })();
 </script>
-<script defer src="./offline-button-v23.js"></script></body></html>
+<script defer src="./offline-button-v25.js"></script></body></html>

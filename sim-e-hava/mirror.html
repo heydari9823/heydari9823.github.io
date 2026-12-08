@@ -22,7 +22,7 @@ button:hover,.button:hover{background:#324f68} button:focus-visible,.button:focu
 
 .stage{background:#0d1825;box-shadow:0 12px 40px #02091388}
 .stage video{inset:0;width:100%;height:100%;opacity:0;object-fit:contain;transform:scaleX(-1)}
-.stage.real-preview video{opacity:1} #silhouette{pointer-events:none}
+.stage.real-preview video{opacity:1} #silhouette,#robot3D{pointer-events:none}
 .panel #real{grid-column:1/-1}
 .real-preview-note{padding:7px 8px;border:1px solid #827356;border-radius:8px;color:#ffe7ab}
 @media(max-width:680px){.stage{aspect-ratio:4/5;min-height:290px;max-height:72svh}.stage-info{pointer-events:none}}
@@ -43,7 +43,7 @@ body.stage-expanded{overflow:hidden}
 </style>
 <main><header><div><span class="eyebrow" lang="en" dir="ltr">Air Strings · Magic Mirror</span><h1>آینهٔ جادویی</h1><p>حرکت کن و شخصیتت را زنده کن.</p></div><a href="./" class="button home">بازگشت به ساز</a></header>
 <div class="layout"><section id="stage" class="stage" aria-label="صحنهٔ کارتون">
-<video id="video" muted autoplay playsinline webkit-playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"></video><canvas id="silhouette" aria-hidden="true"></canvas><canvas id="canvas" aria-label="شخصیت کارتونی"></canvas>
+<video id="video" muted autoplay playsinline webkit-playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"></video><canvas id="silhouette" aria-hidden="true"></canvas><canvas id="canvas" aria-label="شخصیت کارتونی"></canvas><canvas id="robot3D" aria-hidden="true" hidden></canvas>
 <div class="stage-tools"><button id="mirrorGuideToggle" type="button" aria-controls="mirrorGuide" aria-expanded="false">راهنما</button><button id="mirrorFull" type="button" aria-pressed="false">تمام‌صفحه ⛶</button></div>
 <section class="stage-help" id="mirrorGuide" hidden aria-labelledby="mirrorGuideTitle">
 <h2 id="mirrorGuideTitle">راهنمای آینهٔ جادویی</h2><ol>
@@ -51,7 +51,7 @@ body.stage-expanded{overflow:hidden}
 <li>برای حرکت زانو و کف پا، کامل داخل کادر بایست؛ برای نشستن، «بالاتنه» را انتخاب کن. پوشش کامل فقط بدنِ قابل‌تشخیص را می‌پوشاند.</li>
 <li>ربات، فضانورد یا عروسک را از تنظیمات آینه انتخاب کن.</li>
 <li>عکس معمولی فقط کارتون است. برای عکس واقعی، «نمایش تصویر واقعی» را روشن کن و «عکس با تصویر واقعی» را بزن؛ قبل از دانلود می‌توانی عکس را ببینی یا لغو کنی.</li>
-</ol><div class="controls"><button id="stageCamera" type="button">روشن‌کردن دوربین و نمایش تصویر</button><button id="stageReal" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی</button><select id="stageAvatar" aria-label="شخصیت"><option value="robot">ربات</option><option value="astronaut">فضانورد</option><option value="doll">عروسک</option><option value="onyx">اونیکس</option><option value="dune">نگهبان صحرا</option></select><label class="setting"><input type="checkbox" id="stageUpper"> بالاتنه</label><label class="setting"><input type="checkbox" id="stageCover" checked> پوشش کامل</label><button id="stageSnapReal" type="button" class="wide" hidden disabled>عکس با تصویر واقعی</button></div><button id="mirrorGuideClose" type="button">بستن راهنما</button></section>
+</ol><div class="controls"><button id="stageCamera" type="button">روشن‌کردن دوربین و نمایش تصویر</button><button id="stageReal" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی</button><select id="stageAvatar" aria-label="شخصیت"><option value="robot">ربات</option><option value="astronaut">فضانورد</option><option value="doll">عروسک</option><option value="onyx">اونیکس</option><option value="dune">نگهبان صحرا</option><option value="robot3d">ربات سه‌بعدی</option></select><label class="setting"><input type="checkbox" id="stageUpper"> بالاتنه</label><label class="setting"><input type="checkbox" id="stageCover" checked> پوشش کامل</label><button id="stageSnapReal" type="button" class="wide" hidden disabled>عکس با تصویر واقعی</button></div><button id="mirrorGuideClose" type="button">بستن راهنما</button></section>
 <div class="stage-modal" id="photoReview" role="dialog" aria-modal="true" aria-labelledby="photoReviewTitle" hidden><article>
 <h2 id="photoReviewTitle">پیش‌نمایش عکس با تصویر واقعی</h2>
 <p>افراد و فضای اطراف هم ممکن است در این عکس باشند. قبل از دانلود کادر را بررسی کن.</p>
@@ -65,10 +65,11 @@ body.stage-expanded{overflow:hidden}
 <button type="button" data-kind="doll" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="m8 10-4 5m12-5 4 5m-8-5-6 10h12l-6-10Z"/></svg>عروسک</button>
 <button type="button" data-kind="onyx" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13 8 4h8l4 9-3 6H7L4 13Zm2 0 6 3 6-3"/></svg>اونیکس</button>
 <button type="button" data-kind="dune" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15 6 8l6-5 6 5 2 7-5 5H9l-5-5Zm4-2h8"/></svg>نگهبان صحرا</button>
+<button type="button" data-kind="robot3d" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 22 8v9l-10 5-10-5V8l10-6Zm0 10 10-4m-10 4L2 8m10 4v10"/></svg>ربات سه‌بعدی</button>
 </div><label class="setting"><input type="checkbox" id="upper"> بالاتنه برای حالت نشسته</label><label class="setting"><input type="checkbox" id="cover" checked> پوشش کامل بدن در تصویر واقعی</label>
 <div class="controls"><button id="start" type="button" class="primary">روشن‌کردن دوربین و نمایش تصویر</button><button id="demo" type="button">نمایش بدون دوربین</button>
 <button id="real" type="button" aria-pressed="false" disabled>نمایش تصویر واقعی دوربین</button><button id="snap" type="button" class="wide">گرفتن عکس کارتونی</button><button id="snapReal" type="button" class="wide" hidden disabled>عکس با تصویر واقعی</button><a id="download" class="button wide" download="Air-Strings-Mirror.png" hidden>دانلود عکس کارتونی</a></div>
-<p id="status" role="status">نمایش بدون دوربین آماده است.</p><p class="real-preview-note">با نمایش تصویر واقعی، افراد و فضای اطراف هم روی همین صفحه دیده می‌شوند. عکس معمولی فقط کارتون است. عکس با تصویر واقعی جداست و فقط اگر بعد از پیش‌نمایش «دانلود» را بزنی ذخیره می‌شود. هیچ عکسی ارسال نمی‌شود.</p><p>برای حرکت پاها، زانوها و کف پا را داخل کادر بگذار. این حالت جزئیات انگشت‌ها را دنبال نمی‌کند. پوشش بدن ممکن است در حرکت سریع یا نور ضعیف کامل نباشد و ابزار حفظ حریم خصوصی نیست.</p></aside></div></main>
+<p id="status" role="status">نمایش بدون دوربین آماده است.</p><p class="real-preview-note">با نمایش تصویر واقعی، افراد و فضای اطراف هم روی همین صفحه دیده می‌شوند. عکس معمولی فقط کارتون است. عکس با تصویر واقعی جداست و فقط اگر بعد از پیش‌نمایش «دانلود» را بزنی ذخیره می‌شود. هیچ عکسی ارسال نمی‌شود.</p><p>برای حرکت پاها، زانوها و کف پا را داخل کادر بگذار. این حالت جزئیات انگشت‌ها را دنبال نمی‌کند. پوشش بدن ممکن است در حرکت سریع یا نور ضعیف کامل نباشد و ابزار حفظ حریم خصوصی نیست.</p><p><a href="./robot3d-NOTICE.txt" style="color:#b4edec">منبع ربات سه‌بعدی</a> · اگر گوشی سه‌بعدی را پشتیبانی نکند، بقیهٔ شخصیت‌ها همچنان قابل استفاده‌اند.</p></aside></div></main>
 <script>
 /* Asset paths overridden via deployment if needed; all files same-origin by default. */
 const ASSETS={root:'./',pose:'./pose_landmarker_lite.task'};
@@ -315,6 +316,19 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
  const maskCanvas=document.createElement('canvas'),mc=maskCanvas.getContext('2d');
  let maskAt=-Infinity,maskWanted=false,maskReady=false,maskSwitch=null;
  const MATTE={robot:[17,27,42],astronaut:[30,44,68],doll:[65,37,77],onyx:[32,21,54],dune:[78,54,33]};
+ const glCanvas=by('robot3D');
+ let robot=null,robotLoad=null,robotRendered=false,robotAt=-Infinity;
+ function choose3D(){
+  if(robot||robotLoad)return;
+  robotLoad=import('./robot3d-rig.js').then(mod=>mod.makeRobot(glCanvas,mobile)).then(value=>{
+   robot=value;if(kind==='robot3d')setStatus('ربات سه‌بعدی آماده است؛ جهت حرکت از دوربین خوانده می‌شود.');
+  }).catch(()=>{
+   if(kind==='robot3d'){
+    switches.find(b=>b.dataset.kind==='robot')?.click();
+    setStatus('نمایش سه‌بعدی در این مرورگر آماده نشد؛ ربات سبک فعال است.');
+   }
+  }).finally(()=>{robotLoad=null;});
+ }
  const switches=[...document.querySelectorAll('button[data-kind]')],upper=by('upper'),mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const input=document.createElement('canvas'),ic=input.getContext('2d',{alpha:false});
  const probe=document.createElement('canvas');probe.width=16;probe.height=12;const pc=probe.getContext('2d',{alpha:false,willReadFrequently:true});
@@ -510,9 +524,18 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
   } else{smooth={};art=preferReal?{}:demoMirror(w,h,reduced?0:t);}
   silhouetteCtx.clearRect(0,0,w,h);paintMatte(silhouetteCtx,t);
   lastArt=art;lastArtAt=reduced?0:t;
-  paintMirrorArt(c,art,w,h,kind,upper.checked,lastArtAt,preferReal);
+  const use3D=kind==='robot3d'&&robot;
+  if(!use3D){if(!glCanvas.hidden){glCanvas.hidden=true;robot?.clear();}robotRendered=false;}
+  else if(t-robotAt>(mobile?39:28)){
+   robotAt=t;
+   try{robotRendered=robot.render(art,w,h,upper.checked);glCanvas.hidden=!robotRendered;}catch{
+    robot.dispose();robot=null;glCanvas.hidden=true;robotRendered=false;
+    switches.find(b=>b.dataset.kind==='robot')?.click();setStatus('نمایش سه‌بعدی متوقف شد؛ ربات سبک فعال است.');
+   }
+  }
+  paintMirrorArt(c,robotRendered?{}:art,w,h,kind==='robot3d'?'robot':kind,upper.checked,lastArtAt,preferReal);
  }
- switches.forEach(btn=>btn.onclick=()=>{kind=btn.dataset.kind;mirrorControls();switches.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));});
+ switches.forEach(btn=>btn.onclick=()=>{kind=btn.dataset.kind;if(kind==='robot3d')choose3D();mirrorControls();switches.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));});
  start.onclick=()=>begin();
  real.onclick=()=>{setReal(!preferReal);setStatus(preferReal?'تصویر واقعی فقط روی همین صفحه نمایش داده می‌شود.':'تصویر واقعی پنهان شد.');};
  demo.onclick=()=>{stop();setStatus('نمایش بدون دوربین فعال است.');};
@@ -527,7 +550,10 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
    const ticket=token,photoTicket=photoToken;
    const clean=document.createElement('canvas');clean.width=canvas.width;clean.height=canvas.height;
    const cc=clean.getContext('2d',{alpha:false});cc.setTransform(clean.width/w,0,0,clean.height/h,0,0);
-   const art=lastArt&&Object.keys(lastArt).length?lastArt:(useCamera?{}:demoMirror(w,h,lastArtAt));
+   let art=lastArt&&Object.keys(lastArt).length?lastArt:(useCamera?{}:demoMirror(w,h,lastArtAt));
+   const includeRobot=kind==='robot3d'&&robotRendered&&!glCanvas.hidden;
+   const photoKind=kind==='robot3d'?'robot':kind;
+   if(includeRobot)art={};
    if(useCamera){
     if(!preferReal||!stream||video.readyState<2||!video.videoWidth||!video.videoHeight){snapshotClean();return;}
     cc.fillStyle='#0d1825';cc.fillRect(0,0,w,h);
@@ -536,12 +562,13 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
     // Overlay is drawn separately because the art painter clears its target.
     const overlay=document.createElement('canvas');overlay.width=clean.width;overlay.height=clean.height;
     const oc=overlay.getContext('2d');oc.setTransform(clean.width/w,0,0,clean.height/h,0,0);
-    paintMirrorArt(oc,art,w,h,kind,upper.checked,lastArtAt,true);
+    paintMirrorArt(oc,art,w,h,photoKind,upper.checked,lastArtAt,true);
     cc.drawImage(overlay,0,0,w,h);
    }else{
     // Cartoon-only never reads the video, displayed canvas, or real-photo canvas.
-    paintMirrorArt(cc,art,w,h,kind,upper.checked,lastArtAt,false);
+    paintMirrorArt(cc,art,w,h,photoKind,upper.checked,lastArtAt,false);
    }
+   if(includeRobot)cc.drawImage(glCanvas,0,0,w,h);
    clean.toBlob(png=>{
     if(ticket!==token||photoTicket!==photoToken||useCamera&&!preferReal)return;
     snap.disabled=false;snapReal.disabled=!preferReal;photoMode=null;
@@ -559,6 +586,6 @@ function paintMirrorArt(c,p,w,h,kind,upper,t,clearBackground=false){
  snapReal.onclick=()=>takePhoto(true);
  raf=requestAnimationFrame(render);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||busy)){stop();setStatus('دوربین پس از ترک صفحه خاموش شد.');}});
- window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(raf);try{tracker?.close();}catch{}},{once:true});
+ window.addEventListener('pagehide',()=>{stop();cancelAnimationFrame(raf);try{tracker?.close();robot?.dispose();}catch{}},{once:true});
 })();
 </script></html>

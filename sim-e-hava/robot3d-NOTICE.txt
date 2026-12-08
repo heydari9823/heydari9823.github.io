@@ -1,0 +1,9 @@
+RobotExpressive model by Tomás Laulhé (Quaternius); modifications by Don McCurdy.
+Distributed unmodified, under CC0 1.0, according to the original README:
+https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf/RobotExpressive
+https://creativecommons.org/publicdomain/zero/1.0/
+Upstream original binary:
+https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/models/gltf/RobotExpressive/RobotExpressive.glb
+
+Three.js 0.170.0, GLTFLoader and BufferGeometryUtils: MIT, see robot3d-three-LICENSE.txt.
+Only static module import paths were adjusted to keep this distribution same-origin.
