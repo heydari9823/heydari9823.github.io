@@ -1,9 +1,9 @@
 'use strict';
-const CACHE='sim-e-hava-offline-v26';
+const CACHE='sim-e-hava-offline-v28';
 const BASE=new URL(self.registration.scope);
-const FALLBACK=['sim-e-hava-offline-v25','sim-e-hava-offline-v24','sim-e-hava-offline-v23','sim-e-hava-offline-v22','sim-e-hava-offline-v21','sim-e-hava-offline-v20','sim-e-hava-offline-v19','sim-e-hava-offline-v18','sim-e-hava-offline-v17','sim-e-hava-offline-v16','sim-e-hava-offline-v14','sim-e-hava-offline-v13','sim-e-hava-offline-v12','sim-e-hava-offline-v11','sim-e-hava-offline-v10','sim-e-hava-offline-v9','sim-e-hava-offline-v8','sim-e-hava-offline-v7','sim-e-hava-offline-v6','sim-e-hava-offline-v5'];
+const FALLBACK=['sim-e-hava-offline-v26','sim-e-hava-offline-v25','sim-e-hava-offline-v24','sim-e-hava-offline-v23','sim-e-hava-offline-v22','sim-e-hava-offline-v21','sim-e-hava-offline-v20','sim-e-hava-offline-v19','sim-e-hava-offline-v18','sim-e-hava-offline-v17','sim-e-hava-offline-v16','sim-e-hava-offline-v14','sim-e-hava-offline-v13','sim-e-hava-offline-v12','sim-e-hava-offline-v11','sim-e-hava-offline-v10','sim-e-hava-offline-v9','sim-e-hava-offline-v8','sim-e-hava-offline-v7','sim-e-hava-offline-v6','sim-e-hava-offline-v5'];
 const fallback=async key=>{for(const n of FALLBACK){const r=await (await caches.open(n)).match(key);if(r)return r;}};
-const files=['./','./offline-button-v26.js','./mirror.html','./robot3d-NOTICE.txt','./robot3d-expressive.glb','./robot3d-geometry-utils.js','./robot3d-gltf-loader.js','./robot3d-rig-v26.js','./robot3d-three-LICENSE.txt','./robot3d-three.js','./pose_landmarker_lite.task','./vision_bundle.mjs','./hand_landmarker.task','./vision_wasm_internal.js','./vision_wasm_internal.wasm','./vision_wasm_nosimd_internal.js','./vision_wasm_nosimd_internal.wasm'];
+const files=['./','./offline-button-v28.js','./mirror.html','./cyborg3d.js','./robot3d-NOTICE.txt','./robot3d-expressive.glb','./robot3d-geometry-utils.js','./robot3d-gltf-loader.js','./robot3d-rig-v26.js','./robot3d-three-LICENSE.txt','./robot3d-three.js','./pose_landmarker_lite.task','./vision_bundle.mjs','./hand_landmarker.task','./vision_wasm_internal.js','./vision_wasm_internal.wasm','./vision_wasm_nosimd_internal.js','./vision_wasm_nosimd_internal.wasm'];
 const url=p=>new URL(p,BASE).href;
 // Cloudflare Pages canonically serves mirror.html as /mirror. Both URLs use the same offline bytes.
 const mirrorPaths=new Set([new URL('./mirror.html',BASE).pathname,new URL('./mirror',BASE).pathname]);
@@ -25,7 +25,7 @@ self.addEventListener('message',e=>{
     await c.put(u,canonicalMirror?new Response(r.body,{status:r.status,statusText:r.statusText,headers:r.headers}):r);
     port.postMessage({done:i+1,total:files.length});
    }
-   await c.put(url('./__offline_ready_v26__'),new Response('ready'));
+   await c.put(url('./__offline_ready_v28__'),new Response('ready'));
    port.postMessage({ready:true});
   }catch{port.postMessage({error:true});}
  })());
@@ -45,7 +45,7 @@ self.addEventListener('fetch',e=>{
    return await c.match(key)||await fallback(key)||new Response('ابتدا یک‌بار برنامه را آنلاین باز و برای آفلاین ذخیره کنید.',{status:503,headers:{'Content-Type':'text/plain; charset=UTF-8'}});
   })());return;
  }
- if(['./offline-button.js','./offline-button-v6.js','./offline-button-v7.js','./offline-button-v8.js','./offline-button-v9.js','./offline-button-v10.js','./offline-button-v11.js','./offline-button-v12.js','./offline-button-v13.js','./offline-button-v14.js','./offline-button-v16.js','./offline-button-v17.js','./offline-button-v18.js','./offline-button-v19.js','./offline-button-v20.js','./offline-button-v21.js','./offline-button-v22.js','./offline-button-v23.js','./offline-button-v24.js','./offline-button-v25.js','./robot3d-rig.js'].some(f=>url(f)===u.href)||files.slice(1).some(f=>url(f)===u.href)){
+ if(['./offline-button.js','./offline-button-v6.js','./offline-button-v7.js','./offline-button-v8.js','./offline-button-v9.js','./offline-button-v10.js','./offline-button-v11.js','./offline-button-v12.js','./offline-button-v13.js','./offline-button-v14.js','./offline-button-v16.js','./offline-button-v17.js','./offline-button-v18.js','./offline-button-v19.js','./offline-button-v20.js','./offline-button-v21.js','./offline-button-v22.js','./offline-button-v23.js','./offline-button-v24.js','./offline-button-v25.js','./offline-button-v26.js','./robot3d-rig.js'].some(f=>url(f)===u.href)||files.slice(1).some(f=>url(f)===u.href)){
   e.respondWith((async()=>{
    const c=await caches.open(CACHE);
    return await c.match(q)||await fallback(q)||fetch(q);
